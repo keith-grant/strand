@@ -1,13 +1,13 @@
 //! Grammar checking with Harper (offline, English only), on its own thread. The linter keeps internal caches, so
 //! one long-lived instance serves every request.
 
-use harper_core::linting::{LintGroup, LintKind, Suggestion};
+use harper_core::linting::{Lint, LintGroup, LintKind, Suggestion};
 use harper_core::spell::FstDictionary;
 use harper_core::{Dialect, Document};
 use serde::Serialize;
 use std::sync::mpsc::{channel, Receiver, Sender};
 
-#[derive(Serialize)]
+#[derive(Serialize, Debug, PartialEq)]
 pub struct GrammarIssue {
     /// Offset and length in UTF-16 code units, which is how JavaScript measures strings.
     pub start: u32,
@@ -71,7 +71,16 @@ fn check(linter: &mut LintGroup, dictionary: &FstDictionary, text: &str) -> Vec<
         return Vec::new();
     }
     let document = Document::new_markdown_default(text, dictionary);
-    let source = document.get_source();
+    issues(document.get_source(), linter.organized_lints(&document))
+}
+
+/// Turn Harper's findings (by rule name) about `source` into Strand's issues: only the kinds Strand shows, positions
+/// in UTF-16, suggestions as replacement text, in order of position.
+///
+/// Every remaining finding is kept, overlapping or not. (Harper's remove_overlaps would let one finding hide others
+/// under it, e.g. a "this sentence is long" note hiding a typo inside the sentence, even though that note is then
+/// discarded as style.)
+fn issues(source: &[char], findings: impl IntoIterator<Item = (String, Vec<Lint>)>) -> Vec<GrammarIssue> {
     // UTF-16 offset of each character (plus one past the end), to convert Harper's character spans.
     let mut utf16 = Vec::with_capacity(source.len() + 1);
     let mut at = 0u32;
@@ -81,30 +90,17 @@ fn check(linter: &mut LintGroup, dictionary: &FstDictionary, text: &str) -> Vec<
     }
     utf16.push(at);
 
-    // Every remaining finding is kept, overlapping or not. (Harper's remove_overlaps would let one finding hide
-    // others under it, e.g. a "this sentence is long" note hiding a typo inside the sentence, even though that note
-    // is then discarded as style.)
     let mut out = Vec::new();
-    for (rule, lints) in linter.organized_lints(&document) {
+    for (rule, lints) in findings {
         for lint in lints.into_iter().filter(|l| wanted(l.lint_kind)) {
             let (start, end) = (lint.span.start.min(source.len()), lint.span.end.min(source.len()));
-            let original: String = source[start..end].iter().collect();
-            let fixes = lint
-                .suggestions
-                .iter()
-                .map(|s| match s {
-                    Suggestion::ReplaceWith(chars) => chars.iter().collect(),
-                    Suggestion::InsertAfter(chars) => format!("{original}{}", chars.iter().collect::<String>()),
-                    Suggestion::Remove => String::new(),
-                })
-                .collect();
             out.push(GrammarIssue {
                 start: utf16[start],
                 length: utf16[end] - utf16[start],
                 rule: rule.clone(),
                 kind: lint.lint_kind.to_string(),
+                fixes: fixes(&source[start..end], &lint.suggestions),
                 message: lint.message,
-                fixes,
             });
         }
     }
@@ -112,8 +108,101 @@ fn check(linter: &mut LintGroup, dictionary: &FstDictionary, text: &str) -> Vec<
     out
 }
 
+/// Each suggestion as the text to put in place of the marked span: an empty string means remove it.
+fn fixes(marked: &[char], suggestions: &[Suggestion]) -> Vec<String> {
+    suggestions
+        .iter()
+        .map(|s| match s {
+            Suggestion::ReplaceWith(chars) => chars.iter().collect(),
+            Suggestion::InsertAfter(chars) => marked.iter().chain(chars).collect(),
+            Suggestion::Remove => String::new(),
+        })
+        .collect()
+}
+
+/// Unit tests: what Strand does with Harper's findings, using findings made up here rather than running Harper.
 #[cfg(test)]
 mod tests {
+    use super::*;
+    use harper_core::Span;
+
+    fn chars(s: &str) -> Vec<char> {
+        s.chars().collect()
+    }
+
+    fn finding(chars: std::ops::Range<usize>, kind: LintKind, suggestions: Vec<Suggestion>) -> Lint {
+        Lint { span: Span::new(chars.start, chars.end), lint_kind: kind, suggestions, message: "Message.".into(), ..Default::default() }
+    }
+
+    fn rule(name: &str, findings: Vec<Lint>) -> (String, Vec<Lint>) {
+        (name.into(), findings)
+    }
+
+    #[test]
+    fn positions_are_converted_to_utf16() {
+        // Curly quotes are one UTF-16 unit each, like plain letters; the emoji is one character but two units.
+        let source = chars("“Hi” 😀 a apple");
+        let found = issues(&source, [rule("AnA", vec![finding(7..8, LintKind::Grammar, vec![]), finding(5..6, LintKind::Typo, vec![])])]);
+        assert_eq!(found.iter().map(|i| (i.start, i.length)).collect::<Vec<_>>(), vec![(5, 2), (8, 1)]);
+    }
+
+    #[test]
+    fn spelling_style_and_preference_findings_are_left_out() {
+        let source = chars("Some text to find things in.");
+        let kinds = [
+            LintKind::Spelling, LintKind::Style, LintKind::Enhancement, LintKind::Readability, LintKind::Redundancy, LintKind::Regionalism,
+            LintKind::Grammar, LintKind::Typo, LintKind::Agreement, LintKind::Punctuation,
+        ];
+        let found = issues(&source, [rule("Rule", kinds.iter().map(|&k| finding(0..4, k, vec![])).collect())]);
+        assert_eq!(found.iter().map(|i| i.kind.as_str()).collect::<Vec<_>>(), vec!["Grammar", "Typo", "Agreement", "Punctuation"]);
+    }
+
+    #[test]
+    fn overlapping_findings_are_all_kept() {
+        // A long-sentence note over the whole text (left out, as readability), a typo inside it, and two rules
+        // marking the same word.
+        let source = chars("youth teh and more");
+        let found = issues(
+            &source,
+            [
+                rule("LongSentences", vec![finding(0..18, LintKind::Readability, vec![])]),
+                rule("Typos", vec![finding(6..9, LintKind::Typo, vec![])]),
+                rule("Other", vec![finding(6..9, LintKind::Grammar, vec![]), finding(0..9, LintKind::Grammar, vec![])]),
+            ],
+        );
+        assert_eq!(found.iter().map(|i| (i.rule.as_str(), i.start, i.length)).collect::<Vec<_>>(), vec![("Other", 0, 9), ("Typos", 6, 3), ("Other", 6, 3)]);
+    }
+
+    #[test]
+    fn suggestions_become_replacement_text() {
+        let source = chars("He took a apple.");
+        let suggestions = vec![Suggestion::ReplaceWith(chars("an")), Suggestion::InsertAfter(chars("n")), Suggestion::Remove];
+        let found = issues(&source, [rule("AnA", vec![finding(8..9, LintKind::Grammar, suggestions)])]);
+        assert_eq!(found[0].fixes, vec!["an", "an", ""]);
+    }
+
+    #[test]
+    fn rule_kind_and_message_are_passed_on() {
+        let source = chars("i went home.");
+        let found = issues(&source, [rule("SentenceCapitalization", vec![finding(0..1, LintKind::Capitalization, vec![])])]);
+        assert_eq!(
+            found,
+            vec![GrammarIssue { start: 0, length: 1, rule: "SentenceCapitalization".into(), kind: "Capitalization".into(), message: "Message.".into(), fixes: vec![] }]
+        );
+    }
+
+    #[test]
+    fn spans_past_the_end_of_the_text_are_cut_short() {
+        let source = chars("Short.");
+        let found = issues(&source, [rule("Rule", vec![finding(4..40, LintKind::Grammar, vec![Suggestion::InsertAfter(chars("!"))])])]);
+        assert_eq!((found[0].start, found[0].length), (4, 2));
+        assert_eq!(found[0].fixes, vec!["t.!"]);
+    }
+}
+
+/// Integration tests: Strand's grammar checking with Harper itself running.
+#[cfg(test)]
+mod with_harper {
     use super::*;
 
     fn marked(text: &str, issue: &GrammarIssue) -> String {
@@ -256,8 +345,9 @@ mod tests {
     }
 
     #[test]
+    #[ignore] // diagnostic, no assertions: cargo test sample_fiction -- --ignored --nocapture
     fn sample_fiction() {
-        // Not an assertion: shows what Harper says about ordinary first-person fiction.
+        // Shows what Harper says about ordinary first-person fiction.
         lint("I must have thought she was older than us because I remember seeing her around maybe playing with the older kids, but when you're 10 there are only really three ages; your age, old and babies.");
         lint("We were setting off on our bikes to explore the woods like we did most weekends and Anna came running out her house and asked to join us.");
     }

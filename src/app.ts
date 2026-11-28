@@ -225,17 +225,20 @@ export function startApp(root: HTMLElement): App {
 
   /** Before switching projects: save what can be saved, and ask before throwing anything away. */
   const canSwitch = async () => await session.settle() || confirm('Discard the unsaved project?');
-  const save = () => session.save().catch(e => say('Save failed: ' + String(e)));
+  /** Report a failed file action in the status bar, rather than letting it go unnoticed. */
+  const failed = (what: string) => (e: unknown) => say(`${what} ${String(e)}`);
+  const save = () => session.save().catch(failed('Save failed:'));
+  const open = async () => {
+    if (!await canSwitch()) return;
+    if (await session.openFile()) { editor.clearCollapsed(); loadEditor(); }
+  };
 
   toolbar.append(
     button('New', async () => { if (await canSwitch()) load(newProject(), null); }),
-    button('Open', async () => {
-      if (!await canSwitch()) return;
-      if (await session.openFile()) { editor.clearCollapsed(); loadEditor(); }
-    }),
+    button('Open', () => open().catch(failed('Not opened.'))),
     button('Save', save, 'Save (Ctrl+S)'),
-    button('Save as', () => session.saveAs()),
-    button('Export Markdown', () => session.exportMarkdown()),
+    button('Save as', () => session.saveAs().catch(failed('Save failed:'))),
+    button('Export Markdown', () => session.exportMarkdown().catch(failed('Export failed:'))),
     grammarLabel,
     rulesOff,
     el('span', '', 'spacer'),
