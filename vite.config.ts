@@ -1,6 +1,21 @@
+import type {Plugin} from 'vite';
 import {defineConfig} from 'vitest/config';
 
+/** Fails a real build if any test-only code (src/testing/) has ended up in it. */
+const noTestCode = (): Plugin => ({
+  name: 'no-test-code',
+  apply: (_config, {command, mode}) => command === 'build' && mode !== 'test',
+  generateBundle(_options, bundle) {
+    for (const chunk of Object.values(bundle)) {
+      if (chunk.type !== 'chunk') continue;
+      const leaked = Object.keys(chunk.modules).filter(id => id.includes('/src/testing/'));
+      if (leaked.length) this.error(`Test-only code got into the build: ${leaked.join(', ')}`);
+    }
+  },
+});
+
 export default defineConfig({
+  plugins: [noTestCode()],
   // Keep Rust compiler output visible in the terminal.
   clearScreen: false,
   server: {
