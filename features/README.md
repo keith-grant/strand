@@ -1,6 +1,6 @@
 # Strand — Gherkin acceptance scenarios (refined)
 
-30 behavioural scenarios in six feature files. These are **specifications**, not runnable tests: no step definitions, browser runner, Tauri mocks, or backend changes are included.
+36 behavioural scenarios in seven feature files, run as the acceptance tests by `pnpm test:acceptance`. The step definitions are in `tests/acceptance/`.
 
 ## Scope
 
@@ -12,6 +12,7 @@
 | `04-collapse-and-navigation.feature` | 5 | Collapse, expand, navigation, usable caret |
 | `05-restructure-and-undo.feature` | 7 | Split, merge, move, rejected moves, undo/redo |
 | `06-project-and-export.feature` | 4 | Save, autosave, reload, export, word count |
+| `07-continuous-editing.feature` | 6 | Arrow keys across boundaries, copying and typing over a selection that crosses one, chapters that open or close with a scene |
 
 ## Reusable step vocabulary
 
@@ -40,7 +41,7 @@ The **content-in-order table** uses `prose` rows for text and `scene` rows for c
 - `I place the caret at the end of "{node}" on the {parent|child} side`
 - `I place the caret between "{preceding}" and "{following}"`
 - `I type "{text}"`
-- `I press "{key}"`
+- `I press "{key}"` / `I press "{key}" {n} times`
 - `I create a child scene named "{name}" from the selection`
 - `I insert an empty child scene named "{name}" at the caret`
 - `I split "{node}" at the caret`
@@ -50,6 +51,7 @@ The **content-in-order table** uses `prose` rows for text and `scene` rows for c
 - `I move "{node}" into "{destination}" using the manuscript tree`
 - `I attempt to move "{node}" into "{destination}" using the manuscript tree`
 - `I open the editor context menu`
+- `I copy the selection`
 - `I {undo|redo}`
 - `I {save|close} the project`, `I reopen the saved project`, `autosave completes`
 - `I export the manuscript as Markdown`, `I view the word counts`
@@ -69,12 +71,16 @@ The **content-in-order table** uses `prose` rows for text and `scene` rows for c
 - `the project structure and prose should be unchanged`
 - `"{node}" should report {n} {owned|aggregate} words`
 - `the exported Markdown should equal "{text}"`
+- `the editor context menu should contain "{label}"`
+- `the clipboard should contain "{text}"`
 
 There are also a few intentionally domain-specific assertions (for instance, a newly extracted scene occupying the original selection position or two split child scenes having particular ordered prose). They should remain explicit rather than being forced into an overly generic step language.
 
 ## Step semantics and unresolved behaviour
 
 - **Opening a node:** `I open ... in the editor` always means navigating to that node as the editor root. The initial state may be established by the same step in a background or scenario.
+- **Text in steps:** text that a step selects or places the caret beside must appear exactly once in the editor; the step fails otherwise.
+- **Unfinished behaviour:** scenarios tagged `@todo` are skipped until the behaviour is built or decided.
 - **Ownership:** `should own the prose "X"` asserts that `X` appears as a substring of *that node's directly owned text*, not only of its recursively assembled text. Nodes may own multiple separate prose spans.
 - **Text equality:** The assembled-manuscript comparison is against the state **immediately before the first `When` action in that scenario** (or a snapshot captured by the implementation before a structural sequence). It compares prose exactly, including whitespace, excluding structural markers.
 - **Viewport visibility:** `should show` / `should not show` refers to the rendered editor content, not project storage. It must not rely solely on DOM existence for replaced or collapsed CodeMirror ranges.

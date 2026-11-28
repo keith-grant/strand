@@ -23,14 +23,15 @@ pnpm only lets packages run install scripts if `pnpm-workspace.yaml` allows them
 
 ## Tests
 
-| Tests | What they check | Command |
-|---|---|---|
-| Unit | The TypeScript logic: model, editor markers and structural commands, edit guard, saving and autosave. Fast; no browser. | `pnpm test:unit` |
-| Acceptance | The scenarios in `features/`, run through the real UI in headless Edge, with the Rust side faked. | `pnpm test:acceptance` |
-| Rust | Project file saving and loading, Windows spell checker, Harper grammar. | `pnpm test:rust` |
-| All | All three, in that order. | `pnpm test` |
+| Command | Runs |
+|---|---|
+| `pnpm test` | All three sets below, in order |
+| `pnpm test:unit` | Unit tests of the TypeScript code, in Node (no browser) |
+| `pnpm test:acceptance` | Acceptance tests: the scenarios in `features/`, driven with mouse and keyboard in Edge, with the Rust side faked |
+| `pnpm test:rust` | Rust unit tests, plus integration tests against real SQLite files, Windows' spell checker and Harper |
 
 Coverage report for the unit tests: `pnpm test:unit --coverage`.
+To watch the acceptance tests in a visible browser: `pnpm test:acceptance --headed`.
 
 ## Code layout
 
@@ -66,14 +67,14 @@ Coverage report for the unit tests: `pnpm test:unit --coverage`.
 
 ## Project file
 
-A SQLite database (`.strand`) holding nodes, the book's dictionary and settings. Its format version is in SQLite's `user_version` (currently 2). Older files open fine and upgrade on save; newer ones are refused.
+A SQLite database (`.strand`) holding nodes, the book's dictionary and settings. Its format version is in SQLite's `user_version` (currently 2). Older files open fine and upgrade on save; newer ones are refused. So are files with a damaged structure (say, a reference to a missing scene), and Strand won't save one over a good file.
 
 ## Testing notes
 
-- Unit tests sit next to the code they test (`*.test.ts`).
+- TypeScript unit tests sit next to the code they test (`*.test.ts`).
+- In the Rust files, `tests` modules hold unit tests; `with_harper`, `with_windows` and `with_sqlite` hold integration tests.
 - Acceptance scenarios tagged `@todo` are skipped. After a failure, see `playwright-report/`.
 - Test-mode code (`src/testing/`) isn't included in real builds.
-- Rust diagnostics, not run by default: `timing`, `real_book`, `overlaps_in_book`. The last two need `STRAND_FILE` set to a `.strand` file.
 
 ## Known limitations
 
