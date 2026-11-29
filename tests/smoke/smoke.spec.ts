@@ -2,8 +2,9 @@
  * Smoke tests: the real app, with its real Rust side, hangs together. Behaviour in detail is the acceptance tests'
  * job; these check where the screen meets the desktop side: opening, saving, spelling, grammar and settings.
  */
+import {existsSync} from 'node:fs';
 import {book} from '../../src/testing/book';
-import {expect, test} from './strand';
+import {expect, SMOKE, test} from './strand';
 
 test('opens the book named on the command line', async ({strand}) => {
   await strand.start(book({Manuscript: 'Before {{Letter}} after.', Letter: 'She read the note.'}));
@@ -43,6 +44,13 @@ test('keeps the book’s grammar setting after a restart', async ({strand}) => {
   expect(strand.saved().settings.grammar).toBe(false);
   await strand.restart();
   await expect(strand.grammarSwitch).not.toBeChecked();
+});
+
+test('removes its browser data when it closes', async ({strand}) => {
+  await strand.start(book({Manuscript: 'Text.'}));
+  expect(existsSync(SMOKE.dataFolder), `WebView2's data should be in ${SMOKE.dataFolder} while Strand runs`).toBe(true);
+  await strand.close();
+  await expect.poll(() => existsSync(SMOKE.dataFolder)).toBe(false);
 });
 
 test('refuses a damaged book, says why, and starts a new one instead', async ({strand}) => {

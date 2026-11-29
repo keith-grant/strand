@@ -67,6 +67,7 @@ To watch the acceptance tests in a visible browser: `pnpm test:acceptance --head
 - Right-click menu: suggestions, add to dictionary, ignore, cut/copy/paste, scene commands.
 - Autosave once saved; Markdown export.
 - Open a book from the command line: `strand --open <file>`.
+- WebView2 (the browser engine the window runs in) keeps a browser profile in `%LOCALAPPDATA%\org.strand.writer`; Strand removes it when it closes.
 
 ## Project file
 
@@ -78,7 +79,7 @@ A SQLite database (`.strand`) holding nodes, the book's dictionary and settings.
 - In the Rust files, `tests` modules hold unit tests; `with_harper`, `with_windows` and `with_sqlite` hold integration tests.
 - Acceptance scenarios tagged `@todo` are skipped. After a failure, see `playwright-report/`.
 - Test-mode code (`src/testing/`) isn't included in real builds; a build fails if any gets in.
-- The smoke tests build their own copy of Strand into `src-tauri/target/smoke` (a few minutes the first time), with its window data in `%LOCALAPPDATA%\org.strand.writer.smoke`.
+- The smoke tests build their own copy of Strand into `src-tauri/target/smoke` (a few minutes the first time). Its WebView2 data goes in `%LOCALAPPDATA%\org.strand.writer.smoke`, which each run removes at the end.
 
 ## Known limitations
 

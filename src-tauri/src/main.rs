@@ -5,6 +5,7 @@ mod spelling;
 
 use project_file::Project;
 use std::path::Path;
+use tauri::Manager;
 
 type CmdResult<T> = Result<T, String>;
 
@@ -53,6 +54,22 @@ async fn grammar_check(grammar: tauri::State<'_, grammar::Grammar>, texts: Vec<S
     grammar.check(texts).await
 }
 
+/// WebView2, the browser engine Strand's window runs in, keeps a browser profile (caches, downloaded components and
+/// so on) in Strand's local data folder. It's only there because of Strand, so Strand removes it when it closes.
+/// WebView2's processes take a moment to let go of the files after the window has gone, so keep trying for a few
+/// seconds. After a crash it's left behind, and the next normal close removes it.
+fn remove_webview_data(app: &tauri::AppHandle) {
+    let Ok(folder) = app.path().app_local_data_dir() else { return };
+    let profile = folder.join("EBWebView");
+    for _ in 0..50 {
+        if !profile.exists() || std::fs::remove_dir_all(&profile).is_ok() {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let _ = std::fs::remove_dir(&folder); // only succeeds if nothing else is in it
+}
+
 fn main() {
     tauri::Builder::default()
         .plugin(tauri_plugin_dialog::init())
@@ -61,8 +78,13 @@ fn main() {
         .manage(spelling::Speller::start())
         .manage(grammar::Grammar::start())
         .invoke_handler(tauri::generate_handler![startup_file, save_project, load_project, export_markdown, spell_check, spell_suggest, grammar_check])
-        .run(tauri::generate_context!())
-        .expect("error running Strand");
+        .build(tauri::generate_context!())
+        .expect("error starting Strand")
+        .run(|app, event| {
+            if let tauri::RunEvent::Exit = event {
+                remove_webview_data(app);
+            }
+        });
 }
 
 /// Unit tests: reading the command line.

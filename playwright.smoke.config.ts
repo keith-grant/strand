@@ -8,6 +8,7 @@ import {defineConfig} from '@playwright/test';
 export default defineConfig({
   testDir: 'tests/smoke',
   globalSetup: './tests/smoke/build.ts',
+  globalTeardown: './tests/smoke/clean-up.ts',
   outputDir: 'test-results/smoke',
   // One Strand at a time: every run uses the same debugging port and WebView2 data folder.
   workers: 1,

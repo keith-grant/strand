@@ -4,7 +4,7 @@
  * WebView2's remote debugging. The real app has no test hooks, so everything is checked as a writer would see it,
  * or by reading the saved file.
  */
-import {type ChildProcess, spawn} from 'node:child_process';
+import {type ChildProcess, execFileSync, spawn} from 'node:child_process';
 import {mkdtempSync, rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join, resolve} from 'node:path';
@@ -15,7 +15,7 @@ import type {Project} from '../../src/model';
 const ROOT = resolve(import.meta.dirname, '../..');
 const TARGET = join(ROOT, 'src-tauri/target/smoke');
 
-/** The smoke copy of Strand: where it's built, and its two extra window settings. */
+/** The smoke copy of Strand: where it's built, and how it differs from the real app. */
 export const SMOKE = {
   /** The real app's configuration, which the smoke copy's is based on. */
   config: join(ROOT, 'src-tauri/tauri.conf.json'),
@@ -23,8 +23,10 @@ export const SMOKE = {
   overlay: join(TARGET, 'smoke.conf.json'),
   exe: join(TARGET, 'debug/strand.exe'),
   port: 9333,
-  /** WebView2's data folder, under %LOCALAPPDATA%: separate from the real app's, so the two never share a browser. */
-  dataDirectory: 'org.strand.writer.smoke',
+  /** An identity of its own, so its local data folder (where WebView2 keeps its browser profile) is separate from
+   *  the real app's, and the two never share a browser. */
+  identifier: 'org.strand.writer.smoke',
+  dataFolder: join(process.env.LOCALAPPDATA ?? '', 'org.strand.writer.smoke'),
 };
 
 const pause = (ms: number) => new Promise(done => setTimeout(done, ms));
@@ -100,6 +102,19 @@ export class Strand {
     this.window = this.browser.contexts()[0]?.pages()[0] ?? null;
     if (!this.window) throw Error('Connected to Strand, but found no window');
     await expect(this.editor).toBeVisible();
+  }
+
+  /** Close Strand the normal way, as clicking its × does, and wait for it to finish. */
+  async close() {
+    await this.browser?.close().catch(() => {}); // only disconnects Playwright
+    this.browser = this.window = null;
+    const app = this.app;
+    this.app = null;
+    if (!app || app.exitCode !== null) return;
+    const exited = new Promise(done => app.once('exit', done));
+    execFileSync('taskkill', ['/pid', String(app.pid)], {stdio: 'ignore'}); // without /F: asks the window to close
+    await exited;
+    await portFree();
   }
 
   /** Close Strand at once, as if it were ended from Task Manager: anything unsaved is lost. */
