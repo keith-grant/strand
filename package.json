@@ -11,7 +11,8 @@
     "test": "pnpm test:unit && pnpm test:acceptance && pnpm test:rust",
     "test:unit": "vitest run",
     "test:acceptance": "bddgen && playwright test",
-    "test:rust": "cd src-tauri && cargo test"
+    "test:rust": "cd src-tauri && cargo test",
+    "test:smoke": "playwright test --config playwright.smoke.config.ts"
   },
   "dependencies": {
     "@codemirror/commands": "^6.11.2",

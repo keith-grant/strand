@@ -174,6 +174,9 @@ fn write(path: &Path, project: &Project) -> Result<(), String> {
 
 /// Read a project. Refuses files that aren't Strand projects, were saved by a newer Strand, or hold a damaged book.
 pub fn load(path: &Path) -> Result<Project, String> {
+    if !path.is_file() {
+        return Err(format!("There’s no file at {}.", path.display()));
+    }
     let db = Connection::open_with_flags(path, OpenFlags::SQLITE_OPEN_READ_ONLY).map_err(sqlite)?;
     let version: i64 = db.pragma_query_value(None, "user_version", |r| r.get(0)).map_err(sqlite)?;
     if version > FORMAT_VERSION {
@@ -437,8 +440,9 @@ mod with_sqlite {
     }
 
     #[test]
-    fn a_missing_file_is_an_error() {
-        assert!(load(&TempFile::new("missing").0).is_err());
+    fn a_missing_file_is_reported_as_missing() {
+        let file = TempFile::new("missing");
+        assert_eq!(load(&file.0).unwrap_err(), format!("There’s no file at {}.", file.0.display()));
     }
 
     #[test]

@@ -240,6 +240,23 @@ describe('opening and exporting', () => {
     expect(session.openId).toBe('Root');
   });
 
+  it('opens a project file given by its path, without asking', async () => {
+    const {session, files, backend} = setUp();
+    files.set('named.strand', book({Named: 'From the command line.'}));
+    await session.openPath('named.strand');
+    expect(session.path).toBe('named.strand');
+    expect(session.openId).toBe('Named');
+    expect(backend.chooseProjectToOpen).not.toHaveBeenCalled();
+  });
+
+  it('keeps the open book if a file can’t be loaded', async () => {
+    const {session, backend} = setUp(undefined, 'book.strand');
+    vi.mocked(backend.loadProject).mockRejectedValueOnce('This project file is damaged.');
+    await expect(session.openPath('damaged.strand')).rejects.toBe('This project file is damaged.');
+    expect(session.path).toBe('book.strand');
+    expect(session.openId).toBe('Root');
+  });
+
   it('exports the whole book as Markdown', async () => {
     const {session, exported} = setUp(book({Root: 'Before {{Middle}} after.', Middle: 'inside'}));
     session.open('Middle');

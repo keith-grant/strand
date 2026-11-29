@@ -16,6 +16,7 @@
         "src",
         "tests",
         "playwright.config.ts",
+        "playwright.smoke.config.ts",
         "vite.config.ts"
     ]
 }

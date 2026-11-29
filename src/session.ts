@@ -118,8 +118,13 @@ export class Session {
   async openFile() {
     const path = await this.backend.chooseProjectToOpen();
     if (!path) return false;
-    this.reset(await this.backend.loadProject(path), path);
+    await this.openPath(path);
     return true;
+  }
+
+  /** Load the project file at `path` and start afresh with it. If it can't be loaded, the open book stays. */
+  async openPath(path: string) {
+    this.reset(await this.backend.loadProject(path), path);
   }
 
   /** Ask for a file and export the whole book there as Markdown. */

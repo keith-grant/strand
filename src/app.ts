@@ -254,5 +254,10 @@ export function startApp(root: HTMLElement): App {
   window.addEventListener('beforeunload', e => { if (session.unsaved) { e.preventDefault(); e.returnValue = ''; } });
 
   loadEditor();
+  // A book named on the command line (strand --open <file>) opens straight away. If it can't be opened, the status
+  // bar says why and the new book stays.
+  backend.startupFile()
+    .then(async path => { if (path) { await session.openPath(path); editor.clearCollapsed(); loadEditor(); } })
+    .catch(failed('Not opened.'));
   return {session, editor, load};
 }

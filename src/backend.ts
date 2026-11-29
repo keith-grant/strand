@@ -12,6 +12,8 @@ import type {GrammarIssue} from './checking/grammar';
 const STRAND = {name: 'Strand project', extensions: ['strand']};
 
 export const backend = {
+  /** The book named on the command line (`strand --open <file>`), if any. */
+  startupFile: () => invoke<string | null>('startup_file'),
   saveProject: (path: string, project: Project) => invoke<void>('save_project', {path, project}),
   loadProject: (path: string) => invoke<Project>('load_project', {path}),
   exportMarkdown: (path: string, prose: string) => invoke<void>('export_markdown', {path, prose}),

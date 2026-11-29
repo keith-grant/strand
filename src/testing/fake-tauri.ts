@@ -38,6 +38,7 @@ type Args = any;
 export function installFakeTauri() {
   mockIPC((cmd, args: Args) => {
     switch (cmd) {
+      case 'startup_file': return null; // the acceptance tests load their books through the test hooks
       case 'save_project':
         fake.files.set(args.path, structuredClone(args.project));
         fake.saves++;
