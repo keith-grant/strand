@@ -36,14 +36,18 @@ test('marks grammar problems using Harper, and offers its fix', async ({strand})
   await expect(strand.menuItem('an')).toBeVisible();
 });
 
+// Grammar is switched on and off from the native menu, which Playwright can't reach, so this book starts with it off.
+// The spelling mark shows checking has run; the missing grammar mark, that the setting held.
 test('keeps the book’s grammar setting after a restart', async ({strand}) => {
-  await strand.start(book({Manuscript: 'He took a apple.'}));
-  await expect(strand.grammarSwitch).toBeChecked();
-  await strand.grammarSwitch.uncheck();
+  await strand.start(book({Manuscript: 'He took a apple on teh way.'}, {settings: {grammar: false, grammarOffRules: []}}));
+  await expect(strand.spellingMark).toHaveText('teh');
+  await expect(strand.grammarMark).toHaveCount(0);
+  await strand.typeAtEnd(' Then home.');
   await strand.save();
   expect(strand.saved().settings.grammar).toBe(false);
   await strand.restart();
-  await expect(strand.grammarSwitch).not.toBeChecked();
+  await expect(strand.spellingMark).toHaveText('teh');
+  await expect(strand.grammarMark).toHaveCount(0);
 });
 
 test('removes its browser data when it closes', async ({strand}) => {

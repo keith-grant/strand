@@ -424,11 +424,13 @@ export class Strand {
 
   async save() { await this.press('Control+s'); }
 
-  async close() { await this.page.getByRole('button', {name: 'New', exact: true}).click(); }
+  // File commands by their keys: the native menu bar isn't there in test mode. The menu itself is for tests of the real
+  // app.
+  async close() { await this.press('Control+n'); }
 
   async reopen() {
     await this.setFake(`f => { f.dialogs.open = 'book.strand'; }`);
-    await this.page.getByRole('button', {name: 'Open', exact: true}).click();
+    await this.press('Control+o');
     await expect(this.page.getByRole('status')).toContainText('book.strand');
   }
 
@@ -439,7 +441,7 @@ export class Strand {
   }
 
   async exportMarkdown() {
-    await this.page.getByRole('button', {name: 'Export Markdown', exact: true}).click();
+    await this.press('Control+e');
     await expect.poll(() => this.fake(f => f.exported.has('book.md'))).toBe(true);
   }
 }

@@ -6,6 +6,7 @@ import type {Grammar} from '../checking/grammar';
 import {plainMessage, ruleName} from '../checking/grammar';
 import type {Spelling} from '../checking/spelling';
 import type {SceneEditor} from '../editor/scene-editor';
+import {KEYS} from '../keys';
 import {type MenuItem, showMenu} from './menu';
 
 export interface TextMenuContext {
@@ -68,9 +69,9 @@ export function textMenuItems(ctx: TextMenuContext, pos: number): MenuItem[] {
   );
 
   const can = editor.available(), scene = editor.activeScene();
-  if (can.newScene) items.push({label: 'New scene', hint: 'Ctrl+Shift+E', run: () => editor.newScene()});
-  if (can.split) items.push({label: 'Split scene here', hint: 'Ctrl+Shift+Enter', run: () => editor.split()});
-  if (can.merge) items.push({label: 'Merge selected scenes', hint: 'Ctrl+Shift+M', run: () => editor.mergeSelection()});
+  if (can.newScene) items.push({label: 'New scene', hint: KEYS.newScene, run: () => editor.newScene()});
+  if (can.split) items.push({label: 'Split scene here', hint: KEYS.split, run: () => editor.split()});
+  if (can.merge) items.push({label: 'Merge selected scenes', hint: KEYS.merge, run: () => editor.mergeSelection()});
   if (can.mergePrevious) items.push({label: 'Merge with previous', run: () => editor.mergeWith(-1)});
   if (can.mergeNext) items.push({label: 'Merge with next', run: () => editor.mergeWith(1)});
   if (scene && sel.empty) items.push({label: 'Merge with parent', run: () => editor.mergeIntoParent(scene.id)});

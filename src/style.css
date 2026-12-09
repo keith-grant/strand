@@ -20,10 +20,8 @@
   font:15px system-ui;color:var(--ink);background:var(--page);accent-color:var(--blue-grey);
 }
 *{box-sizing:border-box}body{margin:0}#app{height:100vh;display:flex;flex-direction:column}
-header{flex-wrap:wrap}
-header,footer{padding:12px 16px;background:var(--bars);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
-footer{font-size:12px;border-top:1px solid var(--line);border-bottom:0;white-space:pre}
-.spacer{flex:1}.layout{display:flex;flex:1;min-height:0}
+footer{display:flex;gap:8px;align-items:center;padding:12px 16px;font-size:12px;background:var(--bars);border-top:1px solid var(--line);white-space:pre}
+.layout{display:flex;flex:1;min-height:0}
 aside{width:260px;min-width:160px;max-width:50%;resize:horizontal;overflow:auto;background:var(--bars);border-right:1px solid var(--line);padding:12px}
 h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
 button,select{font:inherit;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:6px 10px;cursor:pointer;color:inherit}
@@ -67,7 +65,6 @@ main{flex:1;overflow:auto;--margin:clamp(150px,22%,260px)}
 
 /* Lower than the spelling line, so a word with both kinds of problem shows both. */
 .cm-grammar{text-decoration:underline dotted var(--grammar);text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-skip-ink:none}
-.switch{display:flex;align-items:center;gap:5px;margin-left:8px;cursor:pointer;user-select:none}
 
 /* Right-click menu */
 .popup-menu{position:fixed;z-index:1000;min-width:190px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px var(--shadow);font:13px system-ui;display:flex;flex-direction:column}

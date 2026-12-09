@@ -1,9 +1,11 @@
 /*
  * Test mode only (vite --mode test): a stand-in for the desktop side, so the app runs in a plain browser for the
  * acceptance tests. Project "files" live in memory; dialogs and the clipboard answer from `fake`; spelling and grammar
- * use tiny fixed rules so results are predictable.
+ * use tiny fixed rules so results are predictable. There's no menu bar: the tests run commands with their keys, and
+ * the menu itself is for tests of the real app (see "Testing" at the top of ui/menubar.ts).
  */
 import {mockIPC} from '@tauri-apps/api/mocks';
+import {backend} from '../backend';
 import type {Project} from '../model';
 import type {SpellIssue} from '../checking/spelling';
 import type {GrammarIssue} from '../checking/grammar';
@@ -36,6 +38,7 @@ function grammarIssues(text: string): GrammarIssue[] {
 type Args = any;
 
 export function installFakeTauri() {
+  backend.showMenuBar = async () => ({refresh() {}});
   mockIPC((cmd, args: Args) => {
     switch (cmd) {
       case 'startup_file': return null; // the acceptance tests load their books through the test hooks

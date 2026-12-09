@@ -142,7 +142,6 @@ export class Strand {
   }
   get editor() { return this.page.locator('.cm-content'); }
   get status() { return this.page.getByRole('status'); }
-  get grammarSwitch() { return this.page.getByRole('checkbox', {name: 'Grammar'}); }
   get spellingMark() { return this.page.locator('.cm-misspelt'); }
   get grammarMark() { return this.page.locator('.cm-grammar'); }
   treeRow(title: string) { return this.page.locator('aside .tree-node').filter({has: this.page.locator('.name').getByText(title, {exact: true})}); }

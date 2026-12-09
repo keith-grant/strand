@@ -5,6 +5,7 @@
  */
 import {EditorSelection, StateField, type EditorState, type Extension, type Range} from '@codemirror/state';
 import {Decoration, EditorView, RectangleMarker, WidgetType, layer, type DecorationSet, type LayerMarker, type ViewUpdate} from '@codemirror/view';
+import {KEYS} from '../keys';
 import {wordCount} from '../model';
 import {stripMarkers} from './markers';
 import {type Scene, collapsedField, mergeableNeighbours, sceneAt, shownScenes} from './scenes';
@@ -145,11 +146,11 @@ class LabelMarker implements LayerMarker {
     menu.append(
       action('Open', 'Open this scene on its own', () => actions.open(id)),
       action('Rename', 'Rename this scene (or double-click its title)', () => actions.rename(id)),
-      action('Split here', 'Split this scene at the cursor (Ctrl+Shift+Enter)', () => actions.split(), 'split'),
+      action('Split here', `Split this scene at the cursor (${KEYS.split})`, () => actions.split(), 'split'),
       action('Merge with previous', 'Join this scene onto the end of the scene before it, which keeps its title', () => actions.mergeWith(-1, id), 'merge-previous'),
       action('Merge with next', 'Join the next scene onto the end of this one', () => actions.mergeWith(1, id), 'merge-next'),
       action('Merge with parent', 'Remove this scene’s boundary. Its text stays where it is, as part of the scene around it.', () => actions.mergeIntoParent(id)),
-      action('Delete', 'Delete this scene and its text (Ctrl+Z to undo)', () => actions.remove(id)),
+      action('Delete', `Delete this scene and its text (${KEYS.undo} to undo)`, () => actions.remove(id)),
     );
     const name = document.createElement('span');
     name.className = 'name';

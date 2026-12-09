@@ -6,6 +6,7 @@
 import {EditorSelection, EditorState, type Extension, type TransactionSpec} from '@codemirror/state';
 import {EditorView, drawSelection, keymap, placeholder} from '@codemirror/view';
 import {defaultKeymap, history, historyKeymap} from '@codemirror/commands';
+import {KEYS, codeMirrorKey} from '../keys';
 import type {Place} from '../model';
 import * as commands from './commands';
 import {guard} from './guard';
@@ -38,9 +39,9 @@ export class SceneEditor implements SceneActions {
       drawSelection(), // before sceneView, so the selection is drawn above the scene bands
       sceneView(this),
       keymap.of([
-        {key: 'Mod-Shift-e', run: () => { this.newScene(); return true; }},
-        {key: 'Mod-Shift-Enter', run: () => { this.split(); return true; }},
-        {key: 'Mod-Shift-m', run: () => { this.mergeSelection(); return true; }},
+        {key: codeMirrorKey(KEYS.newScene), run: () => { this.newScene(); return true; }},
+        {key: codeMirrorKey(KEYS.split), run: () => { this.split(); return true; }},
+        {key: codeMirrorKey(KEYS.merge), run: () => { this.mergeSelection(); return true; }},
         ...defaultKeymap, ...historyKeymap,
       ]),
       EditorView.lineWrapping,
@@ -117,7 +118,7 @@ export class SceneEditor implements SceneActions {
 
   /** Delete a scene, its text and its sub-scenes. */
   remove(id: string) {
-    if (this.apply(commands.remove(this.view.state, id))) this.hooks.message(`Deleted “${this.title(id)}”. Ctrl+Z brings it back.`);
+    if (this.apply(commands.remove(this.view.state, id))) this.hooks.message(`Deleted “${this.title(id)}”. ${KEYS.undo} brings it back.`);
   }
 
   /** Remove a scene's boundary, leaving its text (and sub-scenes) in the parent. */
