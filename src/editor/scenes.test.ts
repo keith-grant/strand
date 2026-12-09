@@ -12,8 +12,8 @@ describe('scan', () => {
   });
   it('gives each top-level scene a colour, shared by everything inside it', () => {
     const found = scenes('[A:[A1:]] [B:] [C:] [D:] [E:] [F:] [G:]');
-    expect(found.map(s => s.hue)).toEqual([0, 0, 1, 2, 3, 4, 5, 0]);
-    expect(HUES).toBe(6);
+    expect(found.map(s => s.hue)).toEqual([0, 0, 1, 2, 3, 0, 1, 2]);
+    expect(HUES).toBe(4);
   });
   it('records where each scene and its inside begin and end', () => {
     const {doc} = parse('ab[X:cd]ef');

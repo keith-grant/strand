@@ -1,14 +1,44 @@
-:root{font:15px system-ui;color:#252925;background:#faf9f6}*{box-sizing:border-box}body{margin:0}#app{height:100vh;display:flex;flex-direction:column}header{flex-wrap:wrap}header,footer{padding:12px 16px;background:#eeede8;border-bottom:1px solid #d7d6cf;display:flex;gap:8px;align-items:center}footer{font-size:12px;border-top:1px solid #d7d6cf;border-bottom:0;white-space:pre}.spacer{flex:1}.layout{display:flex;flex:1;min-height:0}aside{width:260px;min-width:160px;max-width:50%;resize:horizontal;overflow:auto;background:#f0efe9;border-right:1px solid #d7d6cf;padding:12px}h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:#62665d}button,select{font:inherit;border:1px solid #cccfc4;border-radius:4px;background:#fff;padding:6px 10px;cursor:pointer;color:inherit}button:hover{background:#e3e7dc}
+/* Palette. Every colour in the app comes from here. */
+:root{
+  --slate:#283746;--blue-grey:#496879;--sage:#729187;--copper:#b88665;--paper:#f0ede6;
+  --ochre:#b0965a;--plum:#906483; /* scene colours only */
+
+  --ink:var(--slate);                 /* text, in the app and the manuscript */
+  --muted:var(--blue-grey);           /* secondary text: headings, labels, notes */
+  --faint:#8c9da5;                    /* blue-grey faded toward paper: counts, placeholders, disabled */
+  --page:var(--paper);                /* manuscript and app background */
+  --bars:#e7e3da;                     /* paper, a shade darker: header, footer, sidebar */
+  --surface:#f8f6f2;                  /* paper, a shade lighter: buttons, menus, inputs */
+  --line:#d4cfc4;                     /* borders and dividers */
+  --line-strong:#bdb7a8;              /* borders of controls */
+  --hover:color-mix(in srgb,var(--blue-grey) 12%,transparent);
+  --selected:color-mix(in srgb,var(--blue-grey) 20%,transparent);
+  --accent:var(--copper);             /* drag-and-drop markers */
+  --shadow:color-mix(in srgb,var(--slate) 15%,transparent);
+  --spelling:#d0453a;--grammar:#3b6fd4;
+
+  font:15px system-ui;color:var(--ink);background:var(--page);accent-color:var(--blue-grey);
+}
+*{box-sizing:border-box}body{margin:0}#app{height:100vh;display:flex;flex-direction:column}
+header{flex-wrap:wrap}
+header,footer{padding:12px 16px;background:var(--bars);border-bottom:1px solid var(--line);display:flex;gap:8px;align-items:center}
+footer{font-size:12px;border-top:1px solid var(--line);border-bottom:0;white-space:pre}
+.spacer{flex:1}.layout{display:flex;flex:1;min-height:0}
+aside{width:260px;min-width:160px;max-width:50%;resize:horizontal;overflow:auto;background:var(--bars);border-right:1px solid var(--line);padding:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted)}
+button,select{font:inherit;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);padding:6px 10px;cursor:pointer;color:inherit}
+button:hover{background:var(--hover)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue-grey);outline-offset:1px}
 
 /* Book tree */
 .tree-node{display:flex;justify-content:space-between;gap:8px;width:100%;text-align:left;border:0;background:transparent;margin:1px 0;padding-block:5px;padding-right:6px}
 .tree-node .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.tree-node .count{flex:none;font-size:11px;color:#8a8e84}
-.tree-node.no-prose .name{color:#8a8e84;font-style:italic}
-.tree-node.open{background:#dce4d7;font-weight:600}
-.tree-node.drop-inside{outline:2px dashed #6f8a62;outline-offset:-2px}
-.tree-node.drop-before{box-shadow:inset 0 3px 0 #6f8a62}
-.tree-node.drop-after{box-shadow:inset 0 -3px 0 #6f8a62}
+.tree-node .count{flex:none;font-size:11px;color:var(--faint)}
+.tree-node.no-prose .name{color:var(--faint);font-style:italic}
+.tree-node.open{background:var(--selected);font-weight:600}
+.tree-node.drop-inside{outline:2px dashed var(--accent);outline-offset:-2px}
+.tree-node.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
+.tree-node.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
 
 /* Editor pane. --margin is the left margin that holds scene titles. */
 main{flex:1;overflow:auto;--margin:clamp(150px,22%,260px)}
@@ -19,45 +49,46 @@ main{flex:1;overflow:auto;--margin:clamp(150px,22%,260px)}
    is the centre of the stem. */
 :root{--text-pointer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none'%3E%3Cpath d='M13 8.5h7M13 24.5h7M16.5 8.5v16' stroke='%23111'/%3E%3C/svg%3E") 16 16,text}
 .cm-content,.title{cursor:var(--text-pointer)}
-.rename{position:fixed;z-index:1000;font:13px system-ui;padding:3px 6px;border:1px solid #a4ae9b;border-radius:4px;background:#fff;box-shadow:0 2px 8px rgb(0 0 0 / .12)}
+.rename{position:fixed;z-index:1000;font:13px system-ui;padding:3px 6px;border:1px solid var(--line-strong);border-radius:4px;background:var(--surface);color:var(--ink);box-shadow:0 2px 8px var(--shadow)}
 
-/* Scene colours: each top-level scene gets a hue; its sub-scenes share it. */
-.h0{--hue:188}.h1{--hue:100}.h2{--hue:255}.h3{--hue:28}.h4{--hue:335}.h5{--hue:48}
-.cm-band{background:hsl(var(--hue) 60% 50% / .12)}
-.cm-band.active{background:hsl(var(--hue) 60% 50% / .2)}
-.cm-rail{background:hsl(var(--hue) 45% 45% / .55);border-radius:1px}
-.cm-boundary{display:inline-block;width:2px;height:1.15em;margin:0 1px;vertical-align:-.2em;border-radius:1px;background:hsl(var(--hue) 50% 45% / .5)}
-.cm-empty-scene{font-style:italic;color:#9a9d94;padding:0 3px}
-.cm-collapsed{display:inline-block;font:13px/1.7 system-ui;padding:0 9px;margin:0 2px;border-radius:10px;background:hsl(var(--hue) 55% 50% / .2);color:#3e433b;cursor:pointer;white-space:nowrap}
-.cm-collapsed:hover{background:hsl(var(--hue) 55% 50% / .3)}
+/* Scene colours: each top-level scene gets one; its sub-scenes share it. Ordered so neighbours differ clearly.
+   The number of classes must match HUES in editor/scenes.ts. */
+.h0{--scene:var(--blue-grey)}.h1{--scene:var(--ochre)}.h2{--scene:var(--sage)}.h3{--scene:var(--plum)}
+.cm-band{background:color-mix(in srgb,var(--scene) 15%,transparent)}
+.cm-band.active{background:color-mix(in srgb,var(--scene) 25%,transparent)}
+.cm-rail{background:color-mix(in srgb,var(--scene) 65%,transparent);border-radius:1px}
+.cm-boundary{display:inline-block;width:2px;height:1.15em;margin:0 1px;vertical-align:-.2em;border-radius:1px;background:color-mix(in srgb,var(--scene) 65%,transparent)}
+.cm-empty-scene{font-style:italic;color:var(--faint);padding:0 3px}
+.cm-collapsed{display:inline-block;font:13px/1.7 system-ui;padding:0 9px;margin:0 2px;border-radius:10px;background:color-mix(in srgb,var(--scene) 22%,transparent);color:var(--ink);cursor:pointer;white-space:nowrap}
+.cm-collapsed:hover{background:color-mix(in srgb,var(--scene) 32%,transparent)}
 
 /* Spelling */
-.cm-misspelt{text-decoration:underline wavy #d0453a;text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-skip-ink:none}
+.cm-misspelt{text-decoration:underline wavy var(--spelling);text-decoration-thickness:1px;text-underline-offset:3px;text-decoration-skip-ink:none}
 
 /* Lower than the spelling line, so a word with both kinds of problem shows both. */
-.cm-grammar{text-decoration:underline dotted #3b6fd4;text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-skip-ink:none}
+.cm-grammar{text-decoration:underline dotted var(--grammar);text-decoration-thickness:2px;text-underline-offset:6px;text-decoration-skip-ink:none}
 .switch{display:flex;align-items:center;gap:5px;margin-left:8px;cursor:pointer;user-select:none}
 
 /* Right-click menu */
-.popup-menu{position:fixed;z-index:1000;min-width:190px;padding:4px;background:#fff;border:1px solid #d7d6cf;border-radius:6px;box-shadow:0 4px 16px rgb(0 0 0 / .14);font:13px system-ui;display:flex;flex-direction:column}
+.popup-menu{position:fixed;z-index:1000;min-width:190px;padding:4px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 4px 16px var(--shadow);font:13px system-ui;display:flex;flex-direction:column}
 .popup-menu button{border:0;border-radius:4px;background:transparent;text-align:left;padding:5px 10px;font:inherit}
-.popup-menu button:hover:not(:disabled),.popup-menu button:focus-visible{background:#e3e7dc;outline:none}
-.popup-menu button:disabled{color:#a3a69d;cursor:default}
+.popup-menu button:hover:not(:disabled),.popup-menu button:focus-visible{background:var(--hover);outline:none}
+.popup-menu button:disabled{color:var(--faint);cursor:default}
 .popup-menu button.strong{font-weight:600}
-.popup-menu .pending{padding:5px 10px;color:#8a8e84;font-style:italic}
-.popup-menu .note{max-width:320px;padding:6px 10px 4px;color:#4c5148;font-size:12px;line-height:1.4}
-.popup-menu .separator{height:1px;margin:4px 6px;background:#e2e1da}
+.popup-menu .pending{padding:5px 10px;color:var(--faint);font-style:italic}
+.popup-menu .note{max-width:320px;padding:6px 10px 4px;color:var(--muted);font-size:12px;line-height:1.4}
+.popup-menu .separator{height:1px;margin:4px 6px;background:var(--line)}
 
 /* Scene titles in the margin */
-.cm-scene-label{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:20px;font:12px/20px system-ui;color:#5b6056}
-.cm-scene-label::after{content:'';flex:none;width:3px;height:14px;margin-left:4px;border-radius:2px;background:hsl(var(--hue) 50% 45% / .7)}
-.cm-scene-label.nested{font-size:11px;color:#7a7e74}
-.cm-scene-label.active{color:#1f231f;font-weight:600}
+.cm-scene-label{display:flex;align-items:center;justify-content:flex-end;gap:2px;height:20px;font:12px/20px system-ui;color:var(--muted)}
+.cm-scene-label::after{content:'';flex:none;width:3px;height:14px;margin-left:4px;border-radius:2px;background:color-mix(in srgb,var(--scene) 85%,transparent)}
+.cm-scene-label.nested{font-size:11px}
+.cm-scene-label.active{color:var(--ink);font-weight:600}
 .cm-scene-label .name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
 .cm-scene-label .name:hover{text-decoration:underline}
 .cm-scene-label button{font:inherit;font-weight:400;font-size:11px;line-height:18px;border:0;border-radius:3px;background:transparent;padding:0 4px;color:inherit;cursor:pointer}
 .cm-scene-label .toggle{flex:none;opacity:.55}
 .cm-scene-label .toggle:hover{opacity:1}
-.cm-scene-label .menu{position:absolute;top:100%;right:7px;z-index:1;display:flex;flex-direction:column;align-items:stretch;padding:3px;background:#fff;border:1px solid #d7d6cf;border-radius:6px;box-shadow:0 2px 8px rgb(0 0 0 / .1);visibility:hidden;transition:visibility 0s .2s}
+.cm-scene-label .menu{position:absolute;top:100%;right:7px;z-index:1;display:flex;flex-direction:column;align-items:stretch;padding:3px;background:var(--surface);border:1px solid var(--line);border-radius:6px;box-shadow:0 2px 8px var(--shadow);visibility:hidden;transition:visibility 0s .2s}
 .cm-scene-label .menu button{text-align:left;padding:2px 8px}
 .cm-scene-label:hover .menu{visibility:visible;transition-delay:.4s}

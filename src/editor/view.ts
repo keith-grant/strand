@@ -224,7 +224,10 @@ export const sceneTheme = EditorView.theme({
   '&': {backgroundColor: 'transparent'},
   '&.cm-focused': {outline: 'none'},
   '.cm-scroller': {fontFamily: 'inherit'},
-  '.cm-content': {fontFamily: 'Georgia, "Times New Roman", serif', fontSize: '17px', lineHeight: '1.65', padding: '4px 0 40vh', caretColor: '#252925'},
+  '.cm-content': {fontFamily: 'Georgia, "Times New Roman", serif', fontSize: '17px', lineHeight: '1.65', padding: '4px 0 40vh'},
   '.cm-line': {padding: '0 40px 0 var(--margin, 180px)'},
-  '.cm-placeholder': {color: '#9a9d94', fontStyle: 'italic'},
+  '.cm-placeholder': {color: 'var(--faint)', fontStyle: 'italic'},
+  // Colours come from the palette in style.css.
+  '.cm-selectionBackground': {background: 'color-mix(in srgb, var(--blue-grey) 18%, transparent)'},
+  '&.cm-focused > .cm-scroller > .cm-selectionLayer .cm-selectionBackground': {background: 'color-mix(in srgb, var(--blue-grey) 30%, transparent)'},
 });

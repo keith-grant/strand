@@ -16,7 +16,7 @@ export interface Scene {
   hue: number;       // colour slot, shared with the scene's top-level ancestor
 }
 export interface SceneState { scenes: readonly Scene[]; byId: ReadonlyMap<string, Scene> }
-export const HUES = 6;
+export const HUES = 4; // scene colour classes .h0 to .h3 in style.css
 
 /** Find the scenes in a document, in order of where they start (so a scene comes before the scenes inside it). */
 export function scan(doc: Text): Scene[] {
