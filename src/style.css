@@ -15,6 +15,10 @@ main{flex:1;overflow:auto;--margin:clamp(150px,22%,260px)}
 .heading{padding:28px 40px 10px var(--margin)}
 .title{display:block;width:100%;font:600 25px system-ui;border:0;background:transparent;color:inherit;padding:0}
 .title:focus{outline:none}
+/* Text pointer: the usual I-beam size but solid dark, as the system one is too faint over the page. The hot spot
+   is the centre of the stem. */
+:root{--text-pointer:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' fill='none'%3E%3Cpath d='M13 8.5h7M13 24.5h7M16.5 8.5v16' stroke='%23111'/%3E%3C/svg%3E") 16 16,text}
+.cm-content,.title{cursor:var(--text-pointer)}
 .rename{position:fixed;z-index:1000;font:13px system-ui;padding:3px 6px;border:1px solid #a4ae9b;border-radius:4px;background:#fff;box-shadow:0 2px 8px rgb(0 0 0 / .12)}
 
 /* Scene colours: each top-level scene gets a hue; its sub-scenes share it. */
@@ -23,7 +27,7 @@ main{flex:1;overflow:auto;--margin:clamp(150px,22%,260px)}
 .cm-band.active{background:hsl(var(--hue) 60% 50% / .2)}
 .cm-rail{background:hsl(var(--hue) 45% 45% / .55);border-radius:1px}
 .cm-boundary{display:inline-block;width:2px;height:1.15em;margin:0 1px;vertical-align:-.2em;border-radius:1px;background:hsl(var(--hue) 50% 45% / .5)}
-.cm-empty-scene{font-style:italic;color:#9a9d94;padding:0 3px;cursor:text}
+.cm-empty-scene{font-style:italic;color:#9a9d94;padding:0 3px}
 .cm-collapsed{display:inline-block;font:13px/1.7 system-ui;padding:0 9px;margin:0 2px;border-radius:10px;background:hsl(var(--hue) 55% 50% / .2);color:#3e433b;cursor:pointer;white-space:nowrap}
 .cm-collapsed:hover{background:hsl(var(--hue) 55% 50% / .3)}
 
