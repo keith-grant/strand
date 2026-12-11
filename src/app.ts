@@ -214,7 +214,7 @@ export function startApp(root: HTMLElement): App {
     if (await session.openFile()) { editor.clearCollapsed(); loadEditor(); }
   };
 
-  /** File commands have keys that work anywhere in the window (see below). */
+  /** File commands have keys that work anywhere in the window (see below), as does Check grammar. */
   const file = {
     new: {label: 'New', keys: KEYS.new, run: async () => { if (await canSwitch()) load(newProject(), null); }},
     open: {label: 'Open…', keys: KEYS.open, run: () => openFile().catch(failed('Not opened.'))},
@@ -232,6 +232,8 @@ export function startApp(root: HTMLElement): App {
   const inEditor = (command: (view: EditorView) => unknown) => () => { command(editor.view); editor.focus(); };
   const hasSelection = () => !editor.view.state.selection.main.empty;
   const settings = () => session.project.settings;
+  /** Like the file commands, its key works anywhere in the window (see below). */
+  const checkGrammar = {label: 'Check grammar', keys: KEYS.grammar, checked: () => settings().grammar, run: () => setGrammar(!settings().grammar)} satisfies Command;
 
   const menus: MenuBarSpec = [
     {label: '&File', items: [
@@ -258,7 +260,7 @@ export function startApp(root: HTMLElement): App {
       {label: 'Merge selected scenes', keys: KEYS.merge, run: () => editor.mergeSelection(), enabled: () => can().merge},
     ]},
     {label: '&Tools', items: [
-      {label: 'Check grammar', checked: () => settings().grammar, run: () => setGrammar(!settings().grammar)},
+      checkGrammar,
       {
         label: 'Grammar rules turned off',
         enabled: () => settings().grammar && settings().grammarOffRules.length > 0,
@@ -269,7 +271,7 @@ export function startApp(root: HTMLElement): App {
   backend.showMenuBar(menus).then(bar => { menuBar = bar; bar.refresh(); }).catch(failed('Couldn’t show the menu bar:'));
 
   window.addEventListener('keydown', e => {
-    const command = Object.values(file).find(c => isKey(e, c.keys));
+    const command = [...Object.values(file), checkGrammar].find(c => isKey(e, c.keys));
     if (command) {
       e.preventDefault();
       void runCommand(command);

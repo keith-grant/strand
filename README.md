@@ -63,7 +63,7 @@ To watch the acceptance tests in a visible browser: `pnpm test:acceptance --head
 - New scene (Ctrl+Shift+E), split (Ctrl+Shift+Enter), merge with previous / next / parent, merge a selection (Ctrl+Shift+M), rename, delete.
 - Undo and redo, including structural changes.
 - Book tree with word counts; drag to reorder or reparent.
-- Spelling (Windows' spell checker, British English) and grammar (Harper, offline). Dialogue is never grammar-checked; grammar can be switched off per book.
+- Spelling (Windows' spell checker, British English) and grammar (Harper, offline). Dialogue is never grammar-checked; grammar can be switched off per book (Tools › Check grammar, Ctrl+Shift+G).
 - Right-click menu: suggestions, add to dictionary, ignore, cut/copy/paste, scene commands.
 - Autosave once saved; Markdown export.
 - Open a book from the command line: `strand --open <file>`.
