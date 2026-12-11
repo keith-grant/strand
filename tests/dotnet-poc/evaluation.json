@@ -1,0 +1,360 @@
+﻿{
+    "measuredUtc":  "2026-12-11T20:16:53.6017464Z",
+    "commit":  "3956671ae8b88ba1c83476ae7b22058b158dea50",
+    "sdk":  "10.0.405",
+    "windows":  "10.0.19045",
+    "webview2":  "158.0.4370.61",
+    "configuration":  "Debug app, production frontend, traces enabled",
+    "finalRegularScenarios":  50,
+    "retries":  0,
+    "remainingPocProcesses":  0,
+    "suiteSeconds":  {
+                         "reuse":  {
+                                       "count":  2,
+                                       "min":  62.396,
+                                       "median":  63.014,
+                                       "max":  63.632,
+                                       "mean":  63.014
+                                   },
+                         "fresh":  {
+                                       "count":  3,
+                                       "min":  99.307,
+                                       "median":  99.326,
+                                       "max":  99.514,
+                                       "mean":  99.382
+                                   }
+                     },
+    "launchSeconds":  {
+                          "count":  37,
+                          "min":  1.046,
+                          "median":  1.127,
+                          "max":  1.271,
+                          "mean":  1.129
+                      },
+    "runs":  [
+                 {
+                     "run":  "20261211-200841-995-fresh",
+                     "mode":  "fresh",
+                     "failureProbe":  false,
+                     "exitCode":  0,
+                     "passed":  10,
+                     "failed":  0,
+                     "wallSeconds":  99.514,
+                     "scenarioSeconds":  73.423,
+                     "launches":  11,
+                     "gracefulCloses":  11,
+                     "forcedCloses":  0,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 },
+                 {
+                     "run":  "20261211-201021-708-fresh",
+                     "mode":  "fresh",
+                     "failureProbe":  false,
+                     "exitCode":  0,
+                     "passed":  10,
+                     "failed":  0,
+                     "wallSeconds":  99.326,
+                     "scenarioSeconds":  73.366,
+                     "launches":  11,
+                     "gracefulCloses":  11,
+                     "forcedCloses":  0,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 },
+                 {
+                     "run":  "20261211-201201-039-fresh",
+                     "mode":  "fresh",
+                     "failureProbe":  false,
+                     "exitCode":  0,
+                     "passed":  10,
+                     "failed":  0,
+                     "wallSeconds":  99.307,
+                     "scenarioSeconds":  73.385,
+                     "launches":  11,
+                     "gracefulCloses":  11,
+                     "forcedCloses":  0,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 },
+                 {
+                     "run":  "20261211-201353-646-reuse",
+                     "mode":  "reuse",
+                     "failureProbe":  true,
+                     "exitCode":  1,
+                     "passed":  0,
+                     "failed":  1,
+                     "wallSeconds":  19.574,
+                     "scenarioSeconds":  14.702,
+                     "launches":  1,
+                     "gracefulCloses":  0,
+                     "forcedCloses":  1,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 },
+                 {
+                     "run":  "20261211-201413-740-reuse",
+                     "mode":  "reuse",
+                     "failureProbe":  false,
+                     "exitCode":  0,
+                     "passed":  10,
+                     "failed":  0,
+                     "wallSeconds":  63.632,
+                     "scenarioSeconds":  56.407,
+                     "launches":  2,
+                     "gracefulCloses":  2,
+                     "forcedCloses":  0,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 },
+                 {
+                     "run":  "20261211-201517-579-reuse",
+                     "mode":  "reuse",
+                     "failureProbe":  false,
+                     "exitCode":  0,
+                     "passed":  10,
+                     "failed":  0,
+                     "wallSeconds":  62.396,
+                     "scenarioSeconds":  55.064,
+                     "launches":  2,
+                     "gracefulCloses":  2,
+                     "forcedCloses":  0,
+                     "tempRemoved":  true,
+                     "processesExited":  true,
+                     "portClosed":  true,
+                     "cleanupError":  null
+                 }
+             ],
+    "scenarios":  [
+                      {
+                          "name":  "A nested edit survives native Save As and an application restart",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  11.907,
+                                          "median":  11.984,
+                                          "max":  12.479,
+                                          "mean":  12.124
+                                      }
+                      },
+                      {
+                          "name":  "Moving a scene to a different parent preserves its contents",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.629,
+                                          "median":  6.808,
+                                          "max":  6.979,
+                                          "mean":  6.805
+                                      }
+                      },
+                      {
+                          "name":  "Redoing scene extraction restores the same structure",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.433,
+                                          "median":  6.593,
+                                          "max":  6.774,
+                                          "mean":  6.6
+                                      }
+                      },
+                      {
+                          "name":  "Undoing scene extraction restores the original structure",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.509,
+                                          "median":  6.520,
+                                          "max":  6.658,
+                                          "mean":  6.562
+                                      }
+                      },
+                      {
+                          "name":  "Copying a selection that crosses a boundary copies just the prose",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.944,
+                                          "median":  6.972,
+                                          "max":  7.060,
+                                          "mean":  6.992
+                                      }
+                      },
+                      {
+                          "name":  "The arrow keys step into a scene, one boundary per key press",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.546,
+                                          "median":  6.936,
+                                          "max":  6.958,
+                                          "mean":  6.813
+                                      }
+                      },
+                      {
+                          "name":  "The arrow keys step out of a scene, one boundary per key press",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.701,
+                                          "median":  6.840,
+                                          "max":  6.964,
+                                          "mean":  6.835
+                                      }
+                      },
+                      {
+                          "name":  "Typing at the very end of the chapter belongs to the chapter",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.645,
+                                          "median":  6.708,
+                                          "max":  6.938,
+                                          "mean":  6.764
+                                      }
+                      },
+                      {
+                          "name":  "Typing at the very start of the chapter belongs to the chapter",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.684,
+                                          "median":  6.898,
+                                          "max":  6.993,
+                                          "mean":  6.858
+                                      }
+                      },
+                      {
+                          "name":  "Typing over a selection that runs into a scene keeps the scene",
+                          "mode":  "fresh",
+                          "seconds":  {
+                                          "count":  3,
+                                          "min":  6.957,
+                                          "median":  7.078,
+                                          "max":  7.079,
+                                          "mean":  7.038
+                                      }
+                      },
+                      {
+                          "name":  "A nested edit survives native Save As and an application restart",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  11.745,
+                                          "median":  12.018,
+                                          "max":  12.292,
+                                          "mean":  12.018
+                                      }
+                      },
+                      {
+                          "name":  "Moving a scene to a different parent preserves its contents",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.951,
+                                          "median":  5.215,
+                                          "max":  5.480,
+                                          "mean":  5.215
+                                      }
+                      },
+                      {
+                          "name":  "Redoing scene extraction restores the same structure",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.505,
+                                          "median":  4.643,
+                                          "max":  4.780,
+                                          "mean":  4.643
+                                      }
+                      },
+                      {
+                          "name":  "Undoing scene extraction restores the original structure",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.620,
+                                          "median":  4.638,
+                                          "max":  4.656,
+                                          "mean":  4.638
+                                      }
+                      },
+                      {
+                          "name":  "Copying a selection that crosses a boundary copies just the prose",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.880,
+                                          "median":  5.262,
+                                          "max":  5.644,
+                                          "mean":  5.262
+                                      }
+                      },
+                      {
+                          "name":  "The arrow keys step into a scene, one boundary per key press",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.903,
+                                          "median":  4.903,
+                                          "max":  4.904,
+                                          "mean":  4.903
+                                      }
+                      },
+                      {
+                          "name":  "The arrow keys step out of a scene, one boundary per key press",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.862,
+                                          "median":  4.978,
+                                          "max":  5.094,
+                                          "mean":  4.978
+                                      }
+                      },
+                      {
+                          "name":  "Typing at the very end of the chapter belongs to the chapter",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.638,
+                                          "median":  4.715,
+                                          "max":  4.792,
+                                          "mean":  4.715
+                                      }
+                      },
+                      {
+                          "name":  "Typing at the very start of the chapter belongs to the chapter",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.517,
+                                          "median":  4.586,
+                                          "max":  4.656,
+                                          "mean":  4.586
+                                      }
+                      },
+                      {
+                          "name":  "Typing over a selection that runs into a scene keeps the scene",
+                          "mode":  "reuse",
+                          "seconds":  {
+                                          "count":  2,
+                                          "min":  4.737,
+                                          "median":  4.776,
+                                          "max":  4.815,
+                                          "mean":  4.776
+                                      }
+                      }
+                  ]
+}
