@@ -1,0 +1,7 @@
+.tools/
+.packages/
+bin/
+obj/
+artifacts/
+app/
+*.feature.cs

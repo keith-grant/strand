@@ -2,7 +2,7 @@
 node_modules/
 dist/
 coverage/
-# Test output: Playwright results and report, and the tests playwright-bdd generates from features/
+# Historical browser-test output, retained here so old local artifacts stay untracked
 test-results/
 playwright-report/
 .features-gen/

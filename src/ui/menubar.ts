@@ -41,18 +41,15 @@
  *
  * A native menu can own its shortcuts (Windows catches the key at the window and runs the item). Strand's menu
  * doesn't: it only shows each command's keys as text, and the page handles every key itself (keys.ts). Reasons:
- * - The Playwright tests could never press a menu-owned shortcut. The acceptance tests run the page in plain Edge
- *   with no Tauri, so there's no native menu at all; the smoke tests run the real app, but Playwright sends key
- *   presses straight into the page, never through the window where a native menu catches keys.
+ * - Playwright sends key presses straight into WebView2, rather than through the native window where a menu catches
+ *   keys. The application tests use FlaUI for native controls and Playwright .NET for editor input.
  * - One owner per key means a key can never run a command twice (once from the menu, once from the page).
  *
  * TESTING
  *
- * - Acceptance tests (Playwright, fake desktop side): test mode has no menu bar (testing/fake-tauri.ts); the tests run
- *   commands by their keys or the right-click menu. They care what commands do, not how they're reached.
- * - The menu itself (items present, labels and keys, greyed out, ticks, a click running its command) is for tests of
- *   the real app. Planned: a Rust suite using the uiautomation crate (Windows UI Automation, which can see and click
- *   native menus) with cucumber for feature files. WebDriver and Playwright reach only the page, not the menu.
+ * - Reqnroll scenarios run against the real application. Playwright .NET uses keys and the editor's context menu;
+ *   FlaUI reaches native menus and file dialogs. The hybrid scenario edits nested prose, invokes File > Save as,
+ *   restarts Strand and checks identities and content. See the root README's Tests section.
  */
 
 export interface Command {
