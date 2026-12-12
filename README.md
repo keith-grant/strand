@@ -1,5 +1,7 @@
 # Strand
 
+[![CI](https://github.com/keith-grant/strand/actions/workflows/ci.yml/badge.svg)](https://github.com/keith-grant/strand/actions/workflows/ci.yml)
+
 Strand is a desktop writing tool for fiction, built around the idea that a manuscript can be broken down into nested scenes without losing the ability to edit it as a continuous document.
 
 Scenes can contain prose and other scenes at any level of nesting. Writers can work on an individual scene, a chapter or the entire manuscript using the same editing surface. Scenes can be collapsed, expanded and reorganised as the manuscript develops.
