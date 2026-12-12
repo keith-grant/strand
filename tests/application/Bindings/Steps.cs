@@ -57,10 +57,10 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
             await strand.App.StopTrace(strand.TraceName);
         } catch (Exception e) { cleanupError = e; failed = true; }
         try {
-            if (failed || strand.App.Fresh || strand.App.Production) await strand.App.Close(requireGraceful: !failed);
+            if (failed || strand.App.Production) await strand.App.Close(requireGraceful: !failed);
         } catch (Exception e) { cleanupError ??= e; }
         strand.App.Record(new { kind = "scenario", name = context.ScenarioInfo.Title, seconds = timer.Elapsed.TotalSeconds,
-            passed = !failed && cleanupError is null, pid = strand.App.Pid, lifetime = strand.App.Fresh ? "fresh" : "reuse", error = context.TestError?.Message ?? cleanupError?.Message });
+            passed = !failed && cleanupError is null, pid = strand.App.Pid, error = context.TestError?.Message ?? cleanupError?.Message });
         if (cleanupError is not null) throw new InvalidOperationException("Scenario cleanup failed", cleanupError);
     }
 
@@ -175,7 +175,7 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
     [Given("I remember the scene identities")]
     public async Task Remember() { foreach (var n in (await strand.Project()).Nodes) strand.RememberedIds[n.Title] = n.Id; }
     [When("I save a new file using the native File menu and Save As dialog")]
-    public Task SaveAs() => strand.SaveAsNative(strand.ScenarioPath, Environment.GetEnvironmentVariable("STRAND_TEST_FAIL_AFTER_NATIVE_OPEN") == "1");
+    public Task SaveAs() => strand.SaveAsNative(strand.ScenarioPath);
     [When("I restart the application on the saved project")]
     public Task Restart() => strand.Restart();
     [Then("the editor should show the prose {string}")]

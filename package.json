@@ -11,8 +11,10 @@
     "test": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1",
     "test:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/run-all.ps1 -Debug",
     "test:unit": "vitest run",
-    "test:application": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/run.ps1",
-    "test:application_debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/run.ps1 -Debug",
+    "build:application": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/build.ps1",
+    "test:application:run": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/run.ps1",
+    "test:application": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/build-and-test.ps1",
+    "test:application_debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/build-and-test.ps1 -Debug",
     "test:rust": "cd src-tauri && cargo test --release",
     "test:rust_debug": "cd src-tauri && cargo test",
     "test:setup": "powershell -NoProfile -ExecutionPolicy Bypass -File tests/application/setup.ps1"

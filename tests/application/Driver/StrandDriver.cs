@@ -161,17 +161,10 @@ public sealed class StrandDriver
         Assert.That(doc[pos..].TrimStart().StartsWith(after.TrimStart(), StringComparison.Ordinal), Is.True);
         await AssertSelection(pos, pos);
     }
-    public async Task SaveAsNative(string path, bool injectFailure = false)
+    public async Task SaveAsNative(string path)
     {
         await Project(); // Let ordinary typing and its UI updates settle before opening the menu.
         await App.Native.OpenSaveAs();
-        if (injectFailure) {
-            await ApplicationSession.Eventually(() => {
-                if (!App.Native.FileDialogOpen) throw new InvalidOperationException("Waiting for the owned native dialog before the cleanup probe");
-                return Task.CompletedTask;
-            });
-            throw new InvalidOperationException("Deliberate cleanup probe after opening native Save As");
-        }
         await App.Native.CompleteFileDialog(path, saving: true);
         SavedPath = path;
         await Saved();

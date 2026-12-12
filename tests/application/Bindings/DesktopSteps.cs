@@ -1,3 +1,4 @@
+using System.Text.Json;
 using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using NUnit.Framework;
@@ -8,6 +9,9 @@ namespace Strand.ApplicationTests;
 [Binding]
 public sealed class DesktopSteps(StrandDriver strand)
 {
+    [Given("the book has grammar checking disabled")]
+    public void DisableGrammar() => strand.Draft.Settings["grammar"] = JsonSerializer.SerializeToElement(false);
+
     [Given("the production application opens this project from the command line:")]
     public async Task Start(DataTable table)
     {

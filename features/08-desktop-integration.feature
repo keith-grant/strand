@@ -21,7 +21,8 @@ Feature: The production application and its desktop services
     Then the editor should show exactly "It began. It ended."
 
   Scenario: Windows spelling marks a mistake and offers its correction
-    Given the production application opens this project from the command line:
+    Given the book has grammar checking disabled
+    And the production application opens this project from the command line:
       | title      | prose               |
       | Manuscript | She sat on teh mat. |
     Then the spelling mark should contain exactly "teh"

@@ -27,7 +27,6 @@ public sealed class ApplicationSession
     private bool tracing;
     public bool Running => process is { HasExited: false };
     public int Pid => process?.Id ?? 0;
-    public bool Fresh => Environment.GetEnvironmentVariable("STRAND_TEST_LIFETIME") == "fresh";
     public bool Production { get; private set; }
     public string NormalProfileFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "org.strand.writer.application-tests.production");
     private bool ownsNormalProfile;

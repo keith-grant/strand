@@ -1,5 +1,12 @@
 param([switch]$Debug)
 $ErrorActionPreference = 'Stop'
+$dotnet = Join-Path $PSScriptRoot '.tools/dotnet/dotnet.exe'
+if (!(Test-Path -LiteralPath $dotnet)) { throw 'Run pnpm test:setup from the repository root to install the local .NET SDK; see the root README.md.' }
+$env:DOTNET_ROOT = Split-Path $dotnet
+$env:DOTNET_CLI_HOME = Join-Path $PSScriptRoot '.tools/cli'
+$env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
+$env:DOTNET_GENERATE_ASPNET_CERTIFICATE = 'false'
+$env:NUGET_PACKAGES = Join-Path $PSScriptRoot '.packages'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
 $configuration = if ($Debug) { 'Debug' } else { 'Release' }
 $cargoProfile = $configuration.ToLowerInvariant()
@@ -33,6 +40,11 @@ try {
     }
     [ordered]@{ configuration = $configuration; elapsedSeconds = $timer.Elapsed.TotalSeconds; commit = (& git rev-parse HEAD); builtUtc = [DateTime]::UtcNow.ToString('o') } |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $appDir 'build.json')
+    $project = Join-Path $PSScriptRoot 'Strand.ApplicationTests.csproj'
+    & $dotnet restore $project --locked-mode --nologo
+    if ($LASTEXITCODE -ne 0) { throw 'Locked package restore failed' }
+    & $dotnet build $project --configuration $configuration --no-restore --nologo
+    if ($LASTEXITCODE -ne 0) { throw 'Application tests build failed' }
 } finally {
     $env:CARGO_TARGET_DIR = $previousTarget
     Pop-Location
