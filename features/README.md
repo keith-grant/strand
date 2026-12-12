@@ -1,6 +1,6 @@
 # Strand — Gherkin acceptance scenarios (refined)
 
-36 behavioural scenarios in seven feature files, run as the acceptance tests by `pnpm test:acceptance`. The step definitions are in `tests/acceptance/`.
+44 scenarios in nine feature files run together with `pnpm test:application`: the original 36 acceptance scenarios (including one deferred `@todo`), seven former desktop smoke scenarios, and the native/web hybrid scenario. The Reqnroll bindings are in `tests/application/Bindings/`.
 
 ## Scope
 
@@ -13,6 +13,8 @@
 | `05-restructure-and-undo.feature` | 7 | Split, merge, move, rejected moves, undo/redo |
 | `06-project-and-export.feature` | 4 | Save, autosave, reload, export, word count |
 | `07-continuous-editing.feature` | 6 | Arrow keys across boundaries, copying and typing over a selection that crosses one, chapters that open or close with a scene |
+| `08-desktop-integration.feature` | 7 | Production frontend, real SQLite, spelling, grammar, settings, profile cleanup and damaged-file rejection |
+| `09-native-integration.feature` | 1 | Nested edit, native File menu and Save As, application restart and stable identities |
 
 ## Reusable step vocabulary
 
@@ -89,6 +91,6 @@ There are also a few intentionally domain-specific assertions (for instance, a n
 - **Undo:** `undo` / `redo` invokes the editor's normal UI interaction; it is not a direct model mutation.
 - **Context-menu labels:** `Create child from selection` and `Insert child here` are **semantic action names** in these specifications, not fixed UI copy. The selector layer may map them to accessible labels.
 - **Structure validation:** The tests describe expected product behaviour, including operations not necessarily implemented in the current prototype. Do not mark them passing solely because the UI is visually plausible.
-- **Persistence:** The fixture layer may directly populate a test project. `When` operations should exercise the actual UI. Read-only inspection of the live model or saved project is appropriate for ownership, hierarchy and identity assertions.
+- **Persistence:** The fixture layer may directly populate a test project. `When` operations exercise the actual UI. Read-only inspection of the live model or saved project is appropriate for ownership, hierarchy and identity assertions. Assertions must not save, force model synchronization, or dispatch editor transactions; wait for the application's own timers instead.
 
 No implementation decisions about the exact caret location after a cross-boundary delete, or about cross-open-node undo history, have been introduced.

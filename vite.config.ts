@@ -4,7 +4,7 @@ import {defineConfig} from 'vitest/config';
 /** Fails a real build if any test-only code (src/testing/) has ended up in it. */
 const noTestCode = (): Plugin => ({
   name: 'no-test-code',
-  apply: (_config, {command, mode}) => command === 'build' && mode !== 'test',
+  apply: (_config, {command, mode}) => command === 'build' && mode !== 'application-test',
   generateBundle(_options, bundle) {
     for (const chunk of Object.values(bundle)) {
       if (chunk.type !== 'chunk') continue;
@@ -26,7 +26,7 @@ export default defineConfig({
     // on Windows, and changes there are Tauri's job to pick up anyway.
     watch: {ignored: ['**/src-tauri/**']},
   },
-  // Unit tests (`pnpm test:unit`): plain Node, no browser. Acceptance tests run separately through Playwright.
+  // Unit tests (`pnpm test:unit`): plain Node. Reqnroll drives the real application separately.
   test: {
     include: ['src/**/*.test.ts'],
     environment: 'node',

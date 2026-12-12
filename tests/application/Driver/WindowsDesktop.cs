@@ -3,7 +3,7 @@ using FlaUI.Core.AutomationElements;
 using FlaUI.Core.Definitions;
 using FlaUI.UIA3;
 
-namespace Strand.ApplicationPoc;
+namespace Strand.ApplicationTests;
 
 public sealed class WindowsDesktop : IDisposable
 {
@@ -19,17 +19,21 @@ public sealed class WindowsDesktop : IDisposable
 
     public async Task OpenSaveAs()
     {
-        var window = Window;
-        window.Focus();
-        var file = window.FindAllDescendants(cf => cf.ByControlType(ControlType.MenuItem)).Single(e => Label(e) == "File").AsMenuItem();
-        file.Click();
         // Win32 popup menus are separate desktop children, not stable descendants of File.
         await ApplicationSession.Eventually(() => {
+            if (FileDialogOpen) return Task.CompletedTask;
             var roots = automation.GetDesktop().FindAllChildren(cf => cf.ByProcessId(processId));
             var save = roots.SelectMany(r => r.FindAllDescendants(cf => cf.ByControlType(ControlType.MenuItem)))
-                .Single(e => Label(e).StartsWith("Save as", StringComparison.OrdinalIgnoreCase));
-            save.Click();
-            return Task.CompletedTask;
+                .SingleOrDefault(e => Label(e).StartsWith("Save as", StringComparison.OrdinalIgnoreCase));
+            if (save is not null) save.AsMenuItem().Invoke();
+            else {
+                var window = Window;
+                window.SetForeground();
+                window.Focus();
+                window.FindAllDescendants(cf => cf.ByControlType(ControlType.MenuItem))
+                    .Single(e => Label(e) == "File").Click();
+            }
+            throw new InvalidOperationException("Waiting for native File > Save as to open its dialog");
         });
     }
 
@@ -50,6 +54,10 @@ public sealed class WindowsDesktop : IDisposable
             button.AsButton().Invoke();
             await Task.CompletedTask;
         }, 10000);
+        await ApplicationSession.Eventually(() => {
+            if (FileDialogOpen) throw new InvalidOperationException("Waiting for the owned file dialog to close");
+            return Task.CompletedTask;
+        });
     }
 
     public string Dump()
@@ -76,6 +84,13 @@ public sealed class WindowsDesktop : IDisposable
         thread.Join();
         if (error is not null) throw error;
         return text;
+    }
+    public static void SetClipboard(string text)
+    {
+        Exception? error = null;
+        var thread = new Thread(() => { try { System.Windows.Forms.Clipboard.SetText(text); } catch (Exception ex) { error = ex; } });
+        thread.SetApartmentState(ApartmentState.STA); thread.Start(); thread.Join();
+        if (error is not null) throw error;
     }
     public void Dispose() { application.Dispose(); automation.Dispose(); }
 }

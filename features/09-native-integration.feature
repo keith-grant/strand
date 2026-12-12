@@ -15,6 +15,6 @@ Feature: Native and web automation share the real application
     And "Arrival" should own the prose "She arrived."
     And "Arrival" should be a child of "Chapter One"
     When I restart the application on the saved project
-    Then the editor should show the prose "Chapter one. She arrived."
+    Then the editor should show exactly "Chapter one. She arrived."
     And all scene identities should be unchanged
     And the project structure should remain valid

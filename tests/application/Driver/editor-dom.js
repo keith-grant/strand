@@ -1,9 +1,9 @@
-// Read-only DOM observations. No application globals, CodeMirror internals or synthetic input.
-// Geometry is ported from tests/acceptance/strand.ts. All POC documents fit the viewport.
+// Read-only hit testing. All input is sent through Playwright's mouse and keyboard.
+// Geometry retains the original acceptance driver's selection and boundary interactions.
 ({ action, from, to, scene, edge }) => {
     const content = document.querySelector('.cm-content');
     if (!content) throw Error('No editor');
-    if (content.querySelector('.cm-gap')) throw Error('POC observation requires the whole short document to be rendered');
+    if (content.querySelector('.cm-gap')) throw Error('Hit testing requires the whole short scenario document to be rendered');
     const lines = [...content.querySelectorAll('.cm-line')];
     const pieces = [];
     let visible = '';
@@ -48,37 +48,5 @@
         const steps = widgets.filter(w => w !== mark && (edge === 'start' ? follows(mark, w) && follows(w, node) : follows(node, w) && follows(w, mark))).length;
         return { at: point(node, edge === 'start' ? 0 : node.data.length - 1, edge === 'start' ? 'before' : 'after'), steps };
     }
-    // Map DOM Selection endpoints to the same full document offsets checked by the old driver.
-    // Each displayed boundary represents its existing marker string; widget labels are not prose.
-    const offsets = new Map(), seen = new Set();
-    let doc = '';
-    const visit = n => {
-        if (n.nodeType === Node.TEXT_NODE) {
-            offsets.set(n, Array.from({ length: n.data.length + 1 }, (_, i) => doc.length + i));
-            doc += n.data;
-        } else if (n.nodeType === Node.ELEMENT_NODE) {
-            if (n.matches('[contenteditable="false"]')) {
-                const id = n.getAttribute('data-scene');
-                if (id) {
-                    doc += String.fromCharCode(seen.has(id) ? 0xe001 : 0xe000) + id + String.fromCharCode(0xe002);
-                    seen.add(id);
-                }
-                return;
-            }
-            const positions = [doc.length];
-            for (const child of n.childNodes) { visit(child); positions.push(doc.length); }
-            offsets.set(n, positions);
-        }
-    };
-    const starts = [];
-    for (const [i, line] of lines.entries()) {
-        if (i) doc += '\n';
-        starts.push(doc.length);
-        visit(line);
-    }
-    offsets.set(content, [...starts, doc.length]);
-    const selection = document.getSelection();
-    const a = offsets.get(selection?.anchorNode)?.[selection.anchorOffset];
-    const b = offsets.get(selection?.focusNode)?.[selection.focusOffset];
-    return { doc, visible, from: a === undefined || b === undefined ? -1 : Math.min(a, b), to: a === undefined || b === undefined ? -1 : Math.max(a, b) };
+    throw Error(`Unknown hit-testing action: ${action}`);
 }

@@ -1,7 +1,7 @@
 /*
  * Keyboard shortcuts, written as the writer sees them. Menus and hints show these; the page handles every one itself
  * (file commands and Check grammar in app.ts, scene commands in the editor's keymap), so they work the same in the app
- * and in the acceptance tests, which have no native menu. Why the page handles keys rather than the native menu: see
+ * and through Playwright's web input in the application tests. Why the page handles keys rather than the native menu: see
  * "Keys" at the top of ui/menubar.ts.
  */
 export const KEYS = {
