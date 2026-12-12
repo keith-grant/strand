@@ -11,6 +11,7 @@ public sealed class ApplicationSession
 {
     public static ApplicationSession Shared { get; } = new();
     public string Root { get; } = Environment.GetEnvironmentVariable("STRAND_TEST_ROOT") ?? throw new InvalidOperationException("Run with run.ps1");
+    public string Configuration { get; } = Environment.GetEnvironmentVariable("STRAND_TEST_CONFIGURATION") ?? "Release";
     public string Temp { get; } = Path.Combine(Path.GetTempPath(), "strand-application-tests-" + Guid.NewGuid().ToString("N"));
     public string Artifacts { get; }
     public IPage Page { get; private set; } = null!;
@@ -36,7 +37,7 @@ public sealed class ApplicationSession
         Artifacts = Path.Combine(Root, "artifacts", Environment.GetEnvironmentVariable("STRAND_TEST_RUN") ?? DateTime.UtcNow.ToString("yyyyMMdd-HHmmss"));
         Directory.CreateDirectory(Temp);
         Directory.CreateDirectory(Artifacts);
-        Record(new { kind = "suite", temp = Temp });
+        Record(new { kind = "suite", temp = Temp, configuration = Configuration });
     }
     public static async Task Eventually(Func<Task> check, int milliseconds = 10000)
     {
@@ -56,7 +57,7 @@ public sealed class ApplicationSession
         var timer = Stopwatch.StartNew();
         int port = 0;
         Production = production;
-        var start = new ProcessStartInfo(Path.Combine(Root, "app", production ? "strand-production.exe" : "strand-observed.exe")) {
+        var start = new ProcessStartInfo(Path.Combine(Root, "app", Configuration, production ? "strand-production.exe" : "strand-observed.exe")) {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true
         };
         if (file is not null) { start.ArgumentList.Add("--open"); start.ArgumentList.Add(file); }

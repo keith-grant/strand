@@ -1,6 +1,9 @@
+param([switch]$Debug)
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '../..')).Path
-$appDir = Join-Path $PSScriptRoot 'app'
+$configuration = if ($Debug) { 'Debug' } else { 'Release' }
+$cargoProfile = $configuration.ToLowerInvariant()
+$appDir = Join-Path $PSScriptRoot "app/$configuration"
 New-Item -ItemType Directory -Force -Path $appDir | Out-Null
 Push-Location $repo
 $previousTarget = $env:CARGO_TARGET_DIR
@@ -18,15 +21,17 @@ try {
             identifier = ('org.strand.writer.application-tests.' + $variant)
             app = @{ windows = @($config.app.windows) }
             build = @{
-                beforeBuildCommand = "pnpm exec tsc --noEmit && pnpm exec vite build --mode $mode --outDir tests/application/app/frontend-$variant"
-                frontendDist = "../tests/application/app/frontend-$variant"
+                beforeBuildCommand = "pnpm exec tsc --noEmit && pnpm exec vite build --mode $mode --outDir tests/application/app/$configuration/frontend-$variant"
+                frontendDist = "../tests/application/app/$configuration/frontend-$variant"
             }
         } | ConvertTo-Json -Depth 10 | Set-Content -LiteralPath $overlay -Encoding UTF8
-        & pnpm tauri build --debug --config $overlay
+        $arguments = @('tauri', 'build', '--config', $overlay)
+        if ($Debug) { $arguments += '--debug' }
+        & pnpm @arguments
         if ($LASTEXITCODE -ne 0) { throw "$variant application build failed" }
-        Copy-Item -LiteralPath (Join-Path $env:CARGO_TARGET_DIR 'debug/strand.exe') -Destination (Join-Path $appDir "strand-$variant.exe")
+        Copy-Item -LiteralPath (Join-Path $env:CARGO_TARGET_DIR "$cargoProfile/strand.exe") -Destination (Join-Path $appDir "strand-$variant.exe")
     }
-    [ordered]@{ elapsedSeconds = $timer.Elapsed.TotalSeconds; commit = (& git rev-parse HEAD); builtUtc = [DateTime]::UtcNow.ToString('o') } |
+    [ordered]@{ configuration = $configuration; elapsedSeconds = $timer.Elapsed.TotalSeconds; commit = (& git rev-parse HEAD); builtUtc = [DateTime]::UtcNow.ToString('o') } |
         ConvertTo-Json | Set-Content -LiteralPath (Join-Path $appDir 'build.json')
 } finally {
     $env:CARGO_TARGET_DIR = $previousTarget

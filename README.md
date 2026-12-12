@@ -49,13 +49,18 @@ Strand currently targets Windows.
 
 | Command | Description |
 |---|---|
-| `pnpm test` | Run all test suites |
+| `pnpm test` | Run all test suites in release mode |
+| `pnpm test:debug` | Run all test suites in debug mode |
 | `pnpm test:unit` | Run TypeScript unit tests |
-| `pnpm test:rust` | Run Rust unit and integration tests |
-| `pnpm test:application` | Run application acceptance and integration tests |
+| `pnpm test:rust` | Run Rust unit and integration tests in release mode |
+| `pnpm test:application` | Run application acceptance and integration tests against release builds |
+| `pnpm test:rust_debug` | Run Rust unit and integration tests in debug mode |
+| `pnpm test:application_debug` | Run application tests against debug builds |
 | `pnpm test:setup` | Install the .NET SDK required by the application tests |
 
 Before running the application tests for the first time, run `pnpm test:setup`.
+
+Tests use release builds by default wherever a build configuration applies, including the .NET test project. The PowerShell runners also accept `-Debug`.
 
 Application tests use Reqnroll, FlaUI and Playwright .NET to exercise the real desktop application. They require an unlocked Windows desktop and English Windows spelling support.
 
