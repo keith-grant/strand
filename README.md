@@ -53,7 +53,7 @@ Strand currently targets Windows.
 | `pnpm test:debug` | Run all test suites in debug mode |
 | `pnpm test:unit` | Run TypeScript unit tests |
 | `pnpm test:rust` | Run Rust unit and integration tests in release mode |
-| `pnpm build:application` | Build the application variants and .NET tests in release mode |
+| `pnpm build:application` | Build the test application and .NET tests in release mode |
 | `pnpm test:application:run` | Run application tests against existing release builds |
 | `pnpm test:application` | Build and run application acceptance and integration tests in release mode |
 | `pnpm test:rust_debug` | Run Rust unit and integration tests in debug mode |
@@ -66,7 +66,7 @@ Tests use release builds by default wherever a build configuration applies, incl
 
 For separate debug builds and execution, use `pnpm build:application -Debug` and `pnpm test:application:run -Debug`. Application test commands accept `-Filter` to select scenarios.
 
-Application tests use Reqnroll, FlaUI and Playwright .NET to exercise the real desktop application. They require an unlocked Windows desktop and English Windows spelling support.
+Application tests use Reqnroll, FlaUI and Playwright .NET to drive a test build of the desktop application. It is the same application with a WebView2 debugging port, its own identifier and read-only observation hooks added; the tests never run the exe that `pnpm tauri build` makes. They require an unlocked Windows desktop and English Windows spelling support.
 
 ## Repository layout
 

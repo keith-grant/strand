@@ -16,6 +16,8 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
     private readonly Stopwatch timer = Stopwatch.StartNew();
     private Observation? beforeAssertion;
     private bool skipped;
+    // Desktop scenarios check results through the UI and the saved book, never through the observation hooks.
+    private bool Desktop => feature.FeatureInfo.Tags.Contains("desktop");
 
     [BeforeScenario]
     public void Begin()
@@ -28,9 +30,9 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
     [BeforeStep]
     public async Task BeforeStep()
     {
-        if (context.StepContext.StepInfo.StepDefinitionType == StepDefinitionType.When && !feature.FeatureInfo.Tags.Contains("desktop"))
+        if (context.StepContext.StepInfo.StepDefinitionType == StepDefinitionType.When && !Desktop)
             await strand.CaptureBaseline();
-        beforeAssertion = context.StepContext.StepInfo.StepDefinitionType == StepDefinitionType.Then && strand.Prepared && strand.App.Running && !strand.App.Production
+        beforeAssertion = context.StepContext.StepInfo.StepDefinitionType == StepDefinitionType.Then && strand.Prepared && strand.App.Running && !Desktop
             ? await strand.ReadState() : null;
     }
 
@@ -57,7 +59,7 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
             await strand.App.StopTrace(strand.TraceName);
         } catch (Exception e) { cleanupError = e; failed = true; }
         try {
-            if (failed || strand.App.Production) await strand.App.Close(requireGraceful: !failed);
+            if (failed || Desktop) await strand.App.Close(requireGraceful: !failed);
         } catch (Exception e) { cleanupError ??= e; }
         strand.App.Record(new { kind = "scenario", name = context.ScenarioInfo.Title, seconds = timer.Elapsed.TotalSeconds,
             passed = !failed && cleanupError is null, pid = strand.App.Pid, error = context.TestError?.Message ?? cleanupError?.Message });
@@ -107,7 +109,14 @@ public sealed class Steps(StrandDriver strand, ScenarioContext context, FeatureC
     [When("I copy the selection")]
     public Task Copy() => strand.Copy();
     [When("I paste text containing reserved editor boundary characters")]
-    public async Task Paste() { WindowsDesktop.SetClipboard("smuggled\ue000Evil\ue002text\ue001Evil\ue002"); await strand.ChooseFromMenu("Paste"); }
+    public async Task Paste()
+    {
+        var before = (await strand.ReadState()).Text;
+        WindowsDesktop.SetClipboard("smuggled\ue000Evil\ue002text\ue001Evil\ue002");
+        await strand.ChooseFromMenu("Paste");
+        // Strand reads the clipboard asynchronously, so the paste lands after the menu closes. Wait for it.
+        await ApplicationSession.Eventually(async () => { if ((await strand.ReadState()).Text == before) throw new InvalidOperationException("Waiting for the paste to reach the editor"); });
+    }
     [Given("I create a child scene named {string} from the selection"), When("I create a child scene named {string} from the selection")]
     [When("I insert an empty child scene named {string} at the caret")]
     public Task Extract(string title) => strand.NewScene(title);

@@ -13,7 +13,7 @@
 | `05-restructure-and-undo.feature` | 7 | Split, merge, move, rejected moves, undo/redo |
 | `06-project-and-export.feature` | 4 | Save, autosave, reload, export, word count |
 | `07-continuous-editing.feature` | 6 | Arrow keys across boundaries, copying and typing over a selection that crosses one, chapters that open or close with a scene |
-| `08-desktop-integration.feature` | 7 | Production frontend, real SQLite, spelling, grammar, settings, profile cleanup and damaged-file rejection |
+| `08-desktop-integration.feature` | 7 | Opening from the command line, real SQLite, spelling, grammar, settings, profile cleanup and damaged-file rejection |
 | `09-native-integration.feature` | 1 | Nested edit, native File menu and Save As, application restart and stable identities |
 
 ## Reusable step vocabulary

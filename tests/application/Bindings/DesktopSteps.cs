@@ -12,7 +12,7 @@ public sealed class DesktopSteps(StrandDriver strand)
     [Given("the book has grammar checking disabled")]
     public void DisableGrammar() => strand.Draft.Settings["grammar"] = JsonSerializer.SerializeToElement(false);
 
-    [Given("the production application opens this project from the command line:")]
+    [Given("the application opens this project from the command line:")]
     public async Task Start(DataTable table)
     {
         foreach (var row in table.Rows) strand.Draft.Add(row["title"]);

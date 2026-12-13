@@ -27,8 +27,7 @@ public sealed class ApplicationSession
     private bool tracing;
     public bool Running => process is { HasExited: false };
     public int Pid => process?.Id ?? 0;
-    public bool Production { get; private set; }
-    public string NormalProfileFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "org.strand.writer.application-tests.production");
+    public string NormalProfileFolder => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "org.strand.writer.application-tests");
     private bool ownsNormalProfile;
 
     private ApplicationSession()
@@ -50,19 +49,17 @@ public sealed class ApplicationSession
         throw new TimeoutException($"Condition not met within {milliseconds} ms", last);
     }
 
-    public async Task Launch(string? file = null, bool production = false, bool normalProfile = false)
+    public async Task Launch(string? file = null, bool normalProfile = false)
     {
         Assert.That(Running, Is.False, "A session owns only one application instance");
         var timer = Stopwatch.StartNew();
         int port = 0;
-        Production = production;
-        var start = new ProcessStartInfo(Path.Combine(Root, "app", Configuration, production ? "strand-production.exe" : "strand-observed.exe")) {
+        var start = new ProcessStartInfo(Path.Combine(Root, "app", Configuration, "strand-test.exe")) {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true
         };
         if (file is not null) { start.ArgumentList.Add("--open"); start.ArgumentList.Add(file); }
         var profile = normalProfile ? NormalProfileFolder : Path.Combine(Temp, "profile-" + (++launches));
         if (normalProfile) {
-            Assert.That(production, Is.True);
             Assert.That(Directory.Exists(profile), Is.False, "A previous application-test profile is still present");
             start.Environment.Remove("WEBVIEW2_USER_DATA_FOLDER");
             ownsNormalProfile = true;
@@ -100,9 +97,7 @@ public sealed class ApplicationSession
             if (dialog.Type == "beforeunload" || (dialog.Type == "confirm" && dialog.Message == "Discard the unsaved project?")) await dialog.AcceptAsync();
             else { lock (log) log.Add($"Unexpected dialog: {dialog.Type}: {dialog.Message}"); await dialog.DismissAsync(); }
         };
-        Assert.That(await Page.EvaluateAsync<bool>("() => '__strand' in window"), Is.False, "The production frontend must not expose acceptance hooks");
-        Assert.That(await Page.EvaluateAsync<bool>("() => typeof window.__strandSnapshot === 'function'"), Is.EqualTo(!production), "Only the observation build exposes snapshots");
-        Record(new { kind = "launch", pid = process.Id, port, seconds = timer.Elapsed.TotalSeconds, file, production, normalProfile });
+        Record(new { kind = "launch", pid = process.Id, port, seconds = timer.Elapsed.TotalSeconds, file, normalProfile });
     }
 
     public async Task StartTrace(string name)

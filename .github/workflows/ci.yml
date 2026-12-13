@@ -75,9 +75,6 @@ jobs:
 
       - run: pnpm install --frozen-lockfile
 
-      - name: Build production installers
-        run: pnpm tauri build --bundles msi,nsis
-
       - name: Set up application tests
         run: pnpm test:setup
 
@@ -87,13 +84,16 @@ jobs:
       - name: Run application tests
         run: pnpm test:application:run
 
-      - name: Upload Windows installers
+      # Only reached when the tests pass. The test build also writes target/release/strand.exe,
+      # so the plain build has to come after it.
+      - name: Build Strand
+        run: pnpm tauri build
+
+      - name: Upload Strand
         uses: actions/upload-artifact@v7
         with:
           name: strand-windows
-          path: |
-            src-tauri/target/release/bundle/msi/*.msi
-            src-tauri/target/release/bundle/nsis/*.exe
+          path: src-tauri/target/release/strand.exe
           if-no-files-found: error
           retention-days: 14
 

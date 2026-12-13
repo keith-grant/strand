@@ -7,7 +7,7 @@ $dotnet = Join-Path $PSScriptRoot '.tools/dotnet/dotnet.exe'
 if (!(Test-Path -LiteralPath $dotnet)) { throw 'Run pnpm test:setup from the repository root to install the local .NET SDK; see the root README.md.' }
 $configuration = if ($Debug) { 'Debug' } else { 'Release' }
 $buildCommand = 'pnpm build:application' + $(if ($Debug) { ' -Debug' } else { '' })
-foreach ($output in @("app/$configuration/strand-production.exe", "app/$configuration/strand-observed.exe", "bin/$configuration/net10.0-windows/Strand.ApplicationTests.dll")) {
+foreach ($output in @("app/$configuration/strand-test.exe", "bin/$configuration/net10.0-windows/Strand.ApplicationTests.dll")) {
     if (!(Test-Path -LiteralPath (Join-Path $PSScriptRoot $output))) { throw "Missing $configuration build output: $output. Run $buildCommand first." }
 }
 $env:DOTNET_ROOT = Split-Path $dotnet

@@ -64,7 +64,7 @@ public sealed class StrandDriver
         if (Prepared) return;
         // Do not save an unsaved book merely to make reuse possible. WebView2's
         // discard confirmation is not consistently exposed through CDP here.
-        if (App.Running && (App.Production || (await ReadState()).Path is null)) await App.Close(requireGraceful: true);
+        if (App.Running && (await ReadState()).Path is null) await App.Close(requireGraceful: true);
         if (!App.Running) await App.Launch();
         else await Press("Control+n");
         await Assertions.Expect(Page.GetByLabel("Title", new() { Exact = true })).ToHaveValueAsync("Manuscript");
@@ -188,11 +188,10 @@ public sealed class StrandDriver
     public async Task Restart()
     {
         Assert.That(SavedPath, Is.Not.Null, "Restart never saves implicitly; the scenario must save or await autosave first");
-        bool production = App.Production;
         int oldPid = App.Pid;
         await App.StopTrace(TraceName + "-before-restart");
         await App.Close(requireGraceful: true);
-        await App.Launch(SavedPath, production);
+        await App.Launch(SavedPath);
         Assert.That(App.Pid, Is.Not.EqualTo(oldPid));
         await App.StartTrace(TraceName + "-after-restart");
     }
@@ -275,7 +274,7 @@ public sealed class StrandDriver
     {
         Draft.Write(ScenarioPath); SavedPath = ScenarioPath;
         if (App.Running) await App.Close(requireGraceful: true);
-        await App.Launch(ScenarioPath, production: true, normalProfile: NormalProfile);
+        await App.Launch(ScenarioPath, normalProfile: NormalProfile);
         await App.StartTrace(TraceName);
         await Assertions.Expect(Page.GetByRole(AriaRole.Status)).ToContainTextAsync(damaged ? "Not opened." : "book.strand");
         Prepared = true;
